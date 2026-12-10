@@ -7,158 +7,272 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon matin">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#0b4f6c">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b3d52">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f5;--card:#fff;--ink:#0f1c24;--mute:#5b6b76;--line:#dde4e9;--brand:#0b4f6c;--brand2:#e3f1f7;--acc:#ffb703;--good:#127a43;--goodbg:#e2f5ea;--warn:#8a5300;--warnbg:#fff1cc;--bad:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#0a141b;--card:#13212b;--ink:#e8eef2;--mute:#93a4b0;--line:#22343f;--brand:#5fb4d9;--brand2:#14303d;--good:#4cd389;--goodbg:#10301f;--warn:#ffc861;--warnbg:#3a2a07;--bad:#ff8a80}}
+/* VOICE chaleureux et vivant · IDEA le ciel du matin au-dessus d'une station-service · PICTURE ciel animé selon la météo + écran de pompe · COLOUR bleu pétrole, jaune soleil, couleur du carburant · TYPE Outfit + Chakra Petch pour les prix */
+:root{--bg:#eef3f8;--card:#fff;--ink:#0d1b26;--mute:#5d6f7d;--line:#e1e8ee;--brand:#0b5d78;--soft:#e4f2f8;--sun:#ffb703;--good:#14a05a;--mid:#f39c12;--bad:#e5484d;--fc:#f2c200;--shadow:0 8px 24px rgba(13,40,60,.08),0 1px 2px rgba(13,40,60,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#060c13;--card:#0f1a25;--ink:#e9f0f5;--mute:#8fa2b2;--line:#1c2b38;--brand:#6cc4e6;--soft:#12293a;--shadow:0 8px 24px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
-body{padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom))}
-main{max-width:640px;margin:0 auto;padding:12px 16px 24px}
-h1{font-size:30px;line-height:1.1;margin:8px 0 2px;letter-spacing:-.02em}
-h2{font-size:19px;margin:0 0 10px;letter-spacing:-.01em}
-.sub{color:var(--mute);font-size:15px}
-.card{background:var(--card);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.row{display:flex;align-items:center;gap:10px}
-.sp{flex:1}
-.mute{color:var(--mute);font-size:14px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 button,select,input{font:inherit;color:inherit}
-.btn{border:0;background:var(--brand);color:#fff;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:600}
-.btn.ghost{background:var(--brand2);color:var(--brand)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
-.chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
-@media (prefers-color-scheme:dark){.btn,.chip.on{color:#06202c}}
-.alert{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);color:var(--warn);border-radius:14px;padding:12px 14px;margin:8px 0;font-weight:600;font-size:15px}
-.ok{background:var(--goodbg);color:var(--good)}
-.load{color:var(--mute);padding:8px 0}
-.err{color:var(--bad);font-size:15px}
 a{color:var(--brand)}
+main{max-width:640px;margin:0 auto;padding:0 16px 16px;position:relative}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:14px 0;box-shadow:var(--shadow);animation:up .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+h2{font-size:20px;margin:0 0 12px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+h2 svg{width:22px;height:22px}
+.mute{color:var(--mute);font-size:14px}
+.err{color:var(--bad);font-weight:600}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.wx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
-.wx svg{width:84px;height:84px}
-.temp{font-size:52px;font-weight:700;line-height:1;letter-spacing:-.03em}
-.hours{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:4px;scrollbar-width:none}
-.h{flex:none;width:58px;text-align:center;background:var(--bg);border-radius:12px;padding:8px 4px;font-size:14px}
-.h svg{width:30px;height:30px;display:block;margin:2px auto}
-.h b{display:block;font-size:16px}
-.days{display:grid;gap:2px;margin-top:12px}
-.day{display:grid;grid-template-columns:5.5em 32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
-.day svg{width:28px;height:28px}
-.day .t{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sky{position:relative;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 22px 34px;min-height:calc(330px + env(safe-area-inset-top));border-radius:0 0 34px 34px;background:linear-gradient(180deg,#1f7fd6,#5fb6f0 60%,#a8dcf7);transition:background 1.2s;isolation:isolate}
+.sky.dawn{background:linear-gradient(180deg,#27357e 0%,#8d4f8f 38%,#ef7f5b 70%,#ffc46b)}
+.sky.night{background:linear-gradient(180deg,#040a20,#15245a 60%,#2d3a78)}
+.sky.w-cloud,.sky.w-fog{background:linear-gradient(180deg,#4f6a83,#8aa3b8 65%,#b7c8d6)}
+.sky.w-rain{background:linear-gradient(180deg,#2e4256,#5d7489 65%,#8397a9)}
+.sky.w-snow{background:linear-gradient(180deg,#6f8ba6,#a7bdd0 60%,#dce7f0)}
+.sky.w-storm{background:linear-gradient(180deg,#141a28,#353e55 65%,#4c5670)}
+.sky.night.w-cloud,.sky.night.w-fog,.sky.night.w-rain,.sky.night.w-snow{filter:brightness(.6) saturate(.9)}
+.sky>*{position:absolute;pointer-events:none}
+.sky>.hero{position:relative;pointer-events:auto}
+.stars,.fx,.clouds{inset:0;z-index:-1}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite;animation-delay:var(--t)}
+@keyframes tw{50%{opacity:.15;transform:scale(.6)}}
+.sun{right:28px;top:calc(env(safe-area-inset-top) + 34px);width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff6c9,#ffd24a 45%,#ffb703);box-shadow:0 0 60px 18px rgba(255,200,60,.55);z-index:-1;animation:glow 4s ease-in-out infinite}
+.sun::before{content:"";position:absolute;inset:-42px;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,140,.35) 0 6deg,transparent 6deg 24deg);-webkit-mask:radial-gradient(circle,transparent 52px,#000 54px,transparent 92px);mask:radial-gradient(circle,transparent 52px,#000 54px,transparent 92px);animation:spin 40s linear infinite}
+@keyframes glow{50%{box-shadow:0 0 80px 28px rgba(255,200,60,.7)}}
+.dawn .sun{top:auto;bottom:-10px;right:34px;width:120px;height:120px;background:radial-gradient(circle,#fff1c1,#ffb347 55%,#ff8a3d)}
+.moon{right:34px;top:calc(env(safe-area-inset-top) + 36px);width:74px;height:74px;border-radius:50%;box-shadow:-16px 10px 0 0 #f6e7b3;transform:rotate(-20deg);filter:drop-shadow(0 0 18px rgba(246,231,179,.6));z-index:-1;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{translate:0 -6px}}
+.cloud{position:absolute;left:0;width:180px;opacity:.9;animation:drift linear infinite;animation-duration:var(--s);animation-delay:var(--dl);top:var(--y);scale:var(--k)}
+@keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(110vw)}}
+.rain i{position:absolute;top:-20px;width:2px;height:18px;border-radius:2px;background:linear-gradient(transparent,rgba(220,235,255,.9));animation:fall linear infinite;animation-duration:var(--s);animation-delay:var(--dl);left:var(--x)}
+@keyframes fall{to{transform:translateY(420px) translateX(-30px)}}
+.snow i{position:absolute;top:-10px;width:var(--z);height:var(--z);border-radius:50%;background:#fff;opacity:.9;animation:flake linear infinite;animation-duration:var(--s);animation-delay:var(--dl);left:var(--x)}
+@keyframes flake{50%{transform:translate(18px,200px)}to{transform:translate(-8px,420px)}}
+.flash{inset:0;background:#fff;opacity:0;z-index:-1;animation:flash 7s infinite}
+@keyframes flash{0%,93%,97%,100%{opacity:0}94%,98%{opacity:.55}}
+.fog{inset:auto 0 0 0;height:60%;background:linear-gradient(transparent,rgba(255,255,255,.55));z-index:-1;animation:breathe 8s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.6}}
+.sky [data-only]{display:none}
+.hero{position:relative;max-width:600px;margin:0 auto;text-shadow:0 1px 3px rgba(0,0,0,.25),0 2px 16px rgba(0,0,0,.3)}
+.date{font-size:16px;font-weight:500;opacity:.92}
+.hello{font-size:40px;font-weight:800;line-height:1.05;margin:4px 0 2px;letter-spacing:-.02em}
+.where{font-size:15px;opacity:.9;display:flex;align-items:center;gap:6px}
+.where svg{width:16px;height:16px}
+.big{display:flex;align-items:flex-end;gap:14px;margin-top:26px}
+.tnum{font-size:96px;font-weight:800;line-height:.85;letter-spacing:-.05em}
+.cond{padding-bottom:6px}
+.cond b{display:block;font-size:21px;font-weight:700}
+.cond span{font-size:15px;opacity:.92}
+.sunline{margin-top:14px;font-size:14px;opacity:.92;display:flex;gap:16px;flex-wrap:wrap}
+</style>
+<section id="v-accueil">
+<header class="sky" id="sky">
+  <div class="stars" id="stars" data-only="stars"></div>
+  <div class="sun" data-only="sun"></div>
+  <div class="moon" data-only="moon"></div>
+  <div class="clouds" id="clouds" data-only="clouds"></div>
+  <div class="fog" data-only="fog"></div>
+  <div class="fx rain" id="rain" data-only="rain"></div>
+  <div class="fx snow" id="snow" data-only="snow"></div>
+  <div class="flash" data-only="flash"></div>
+  <div class="hero">
+    <div class="date" id="date"></div>
+    <div class="hello" id="hello">Bonjour</div>
+    <div class="where"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg><span id="where">Recherche de ta position…</span></div>
+    <div class="big"><div class="tnum" id="tnum">--°</div><div class="cond"><b id="cond">&nbsp;</b><span id="feel"></span></div></div>
+    <div class="sunline" id="sunline"></div>
+  </div>
+</header>
+
+<style>
+.alerts{margin-top:-22px;position:relative;z-index:2}
+.alert{display:flex;gap:12px;align-items:center;border-radius:18px;padding:13px 15px;margin:0 0 10px;font-weight:600;font-size:15px;color:#4a2c00;background:linear-gradient(120deg,#ffe08a,#ffc24b);box-shadow:0 8px 20px rgba(255,170,0,.25);animation:up .6s both;animation-delay:var(--d)}
+.alert svg{flex:none;width:26px;height:26px;animation:pulse 2s ease-in-out infinite}
+.alert.ok{color:#05371d;background:linear-gradient(120deg,#9ff0c3,#5fd99a);box-shadow:0 8px 20px rgba(20,160,90,.22)}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.vig{display:block;text-align:center;font-size:14px;color:var(--mute);margin:2px 0 4px}
+.hours{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.hours::-webkit-scrollbar{display:none}
+.h{flex:none;width:64px;text-align:center;border-radius:18px;padding:10px 4px;font-size:14px;background:var(--soft);scroll-snap-align:start;animation:up .5s both;animation-delay:var(--d)}
+.h.now{background:linear-gradient(180deg,#1f7fd6,#4fb0ec);color:#fff}
+.h svg{width:34px;height:34px;display:block;margin:4px auto}
+.h b{display:block;font-size:18px}
+.h small{font-size:12px;opacity:.8;display:flex;justify-content:center;gap:2px;align-items:center}
+.drow{display:grid;grid-template-columns:6.2em 34px 2.4em minmax(0,1fr) 2.4em;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.drow:first-child{border-top:0}
+.drow svg{width:32px;height:32px}
+.drow .lo{color:var(--mute);text-align:right}
+.drow .hi{font-weight:700}
+.bar{height:8px;border-radius:8px;background:var(--line);position:relative}
+.bar i{position:absolute;top:0;bottom:0;border-radius:8px;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+@keyframes grow{from{transform:scaleX(0)}}
+.rp{font-size:12px;color:#2f8fd8;font-weight:600}
 </style>
 <main>
-<section id="v-accueil">
-  <div class="sub" id="date"></div>
-  <h1 id="hello">Bonjour</h1>
-  <div class="sub" id="where"></div>
-  <div id="alerts"></div>
-  <div class="card" id="meteo"><div class="load">Chargement de la météo…</div></div>
+  <div class="alerts" id="alerts"></div>
+  <div class="card" style="--d:80ms"><h2><svg viewBox="0 0 24 24" fill="none" stroke="#1f7fd6" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Les prochaines heures</h2><div class="hours" id="hours"><div class="mute">Chargement…</div></div></div>
+  <div class="card" style="--d:140ms"><h2><svg viewBox="0 0 24 24" fill="none" stroke="#f39c12" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Les 4 prochains jours</h2><div id="days"><div class="mute">Chargement…</div></div></div>
 
 <style>
-.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
-.st:first-of-type{border-top:0}
-.pr{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.pr small{font-size:14px;font-weight:600}
-.best .pr{color:var(--good)}
-.tag{display:inline-block;background:var(--goodbg);color:var(--good);font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
-.adr{font-weight:600;overflow-wrap:anywhere}
+.pump{position:relative;border-radius:22px;padding:18px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#14506b 0%,#0a2433 55%,#061823 100%);overflow:hidden;box-shadow:0 14px 34px rgba(6,24,35,.35);margin:14px 0;animation:up .6s both;animation-delay:200ms}
+.pump::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.08) 45%,transparent 60%);animation:shine 5s ease-in-out infinite}
+@keyframes shine{from{transform:translateX(-100%)}60%,to{transform:translateX(100%)}}
+.ptitle{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.fbadge{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 10px;border-radius:8px;background:var(--fc);color:#111;font-weight:800;font-size:13px;letter-spacing:.02em}
+.screen{margin:16px 0 12px;border-radius:16px;padding:14px 16px;background:#020a0f;border:1px solid rgba(120,255,170,.18);box-shadow:inset 0 0 30px rgba(60,255,140,.08)}
+.digits{font-family:"Chakra Petch",ui-monospace,monospace;font-weight:700;font-size:58px;line-height:1;color:#6dffa8;text-shadow:0 0 18px rgba(80,255,150,.55);letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.digits small{font-size:26px;margin-left:4px}
+.sname{font-weight:700;font-size:17px;margin-top:8px}
+.smeta{opacity:.75;font-size:14px}
+.go{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.go a,.go button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;border:0;text-decoration:none;font-weight:700;font-size:15px;background:rgba(255,255,255,.12);color:#fff;transition:transform .15s}
+.go a:active,.go button:active{transform:scale(.95)}
+.go a.main{background:var(--sun);color:#3a2700}
+.go svg{width:18px;height:18px}
+.saving{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;background:linear-gradient(120deg,rgba(109,255,168,.16),rgba(109,255,168,.05));font-size:15px}
+.saving svg{flex:none;width:34px;height:34px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-8deg)}}
+.saving b{color:#6dffa8;font-size:18px}
+.st{padding:14px 0;border-top:1px solid var(--line);animation:up .5s both;animation-delay:var(--d)}
+.st:first-child{border-top:0}
+.st-top{display:flex;gap:12px;align-items:flex-start}
+.st-info{flex:1}
+.adr{font-weight:700;font-size:16px;overflow-wrap:anywhere}
 .meta{color:var(--mute);font-size:14px}
-.diff{color:var(--mute);font-size:14px;text-align:right;white-space:nowrap}
-.acts{grid-column:1/-1;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.acts a,.acts button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 12px;border-radius:10px;background:var(--brand2);color:var(--brand);text-decoration:none;font-size:14px;font-weight:600;border:0}
-.acts .fav.on{background:var(--acc);color:#3a2700}
-.save{background:var(--goodbg);color:var(--good);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:6px}
+.price{font-family:"Chakra Petch",ui-monospace,monospace;font-weight:700;font-size:27px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--rc)}
+.price small{font-size:15px;margin-left:2px}
+.r0{--rc:var(--good)}.r1{--rc:var(--mid)}.r2{--rc:var(--bad)}
+.gauge{position:relative;height:8px;border-radius:8px;margin:10px 0 6px;background:linear-gradient(90deg,#14a05a,#f5c518 50%,#e5484d)}
+.gauge i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:4px solid var(--rc);box-shadow:0 2px 6px rgba(0,0,0,.25);left:0;transition:left 1s cubic-bezier(.2,.8,.2,1)}
+.st-bot{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
+.st-bot b{color:var(--rc)}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts a,.acts button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:12px;background:var(--soft);color:var(--brand);text-decoration:none;font-size:14px;font-weight:700;border:0;transition:transform .15s}
+.acts a:active,.acts button:active{transform:scale(.94)}
+.acts svg{width:17px;height:17px}
+.fav.on{background:linear-gradient(120deg,#ffd45a,#ffb703);color:#3a2700}
+.fav.pop svg{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.6) rotate(-15deg)}}
+.old{color:var(--bad)}
+.more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:48px;border:0;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:700;font-size:16px}
+.refresh{display:flex;align-items:center;gap:12px}
+.refresh .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;min-height:46px;padding:0 18px;font-weight:700;color:#fff;background:linear-gradient(120deg,#0b5d78,#1690b5)}
+.refresh svg{width:18px;height:18px}
+.busy .refresh svg{animation:spin 1s linear infinite}
+.empty{text-align:center;padding:10px 0;color:var(--mute)}
+.empty svg{width:56px;height:56px;display:block;margin:0 auto 6px;opacity:.7}
 </style>
-  <div class="card">
-    <div class="row"><h2 class="sp" id="fuelTitle">Carburant le moins cher</h2></div>
-    <div id="topFuel"><div class="load">Recherche des stations…</div></div>
-    <button class="btn ghost" style="width:100%;margin-top:10px" data-go="carburant">Voir toutes les stations</button>
-  </div>
-  <div class="card" id="favCard" hidden>
-    <h2>Mes stations favorites</h2>
-    <div id="favs"></div>
-  </div>
-  <div class="card">
-    <div class="row"><div class="sp mute" id="maj">—</div><button class="btn" id="refresh">Actualiser</button></div>
-  </div>
+  <div id="pump"></div>
+  <div class="card" id="others" style="--d:260ms" hidden><h2>Juste derrière</h2><div id="top2"></div><button class="more" data-go="carburant">Toutes les stations <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  <div class="card" id="favCard" style="--d:300ms" hidden><h2><svg viewBox="0 0 24 24" fill="#ffb703"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>Mes stations favorites</h2><div id="favs"></div></div>
+  <div class="card" style="--d:340ms"><div class="refresh"><div style="flex:1" class="mute" id="maj">—</div><button class="btn" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Actualiser</button></div></div>
+</main>
 </section>
 
+<style>
+.band{position:relative;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 22px 30px;border-radius:0 0 34px 34px;background:linear-gradient(140deg,#072a3a,#0b5d78 55%,#138a9e)}
+.band h1{font-size:36px;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.1}
+.band .sub{opacity:.85;font-size:15px;margin-top:2px}
+.road{position:absolute;left:0;right:0;bottom:10px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 26px,transparent 26px 52px);background-size:52px 4px;animation:road 1.2s linear infinite;opacity:.6}
+@keyframes road{to{background-position:-52px 0}}
+.lab{font-size:13px;font-weight:600;opacity:.8;margin:14px 0 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:0 15px;min-height:42px;font-size:15px;font-weight:600;transition:all .25s}
+.chip .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip.on{background:#fff;color:#072a3a;border-color:#fff;transform:scale(1.04);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.summary div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}
+.summary b{display:block;font-family:"Chakra Petch",monospace;font-size:20px;white-space:nowrap}
+.summary span{font-size:12px;opacity:.8}
+</style>
 <section id="v-carburant" hidden>
+<header class="band">
   <h1>Carburant malin</h1>
   <div class="sub" id="where2"></div>
-  <div class="card">
-    <div class="mute" style="margin-bottom:6px">Carburant</div>
-    <div class="chips" id="fuelChips"></div>
-    <div class="mute" style="margin:12px 0 6px">Autour de moi</div>
-    <div class="chips" id="radChips"></div>
-    <div class="mute" style="margin:12px 0 6px">Trier par</div>
-    <div class="chips" id="sortChips"></div>
-  </div>
-  <div class="card"><div id="list"><div class="load">Recherche des stations…</div></div></div>
+  <div class="lab">Carburant</div><div class="chips" id="fuelChips"></div>
+  <div class="lab">Rayon</div><div class="chips" id="radChips"></div>
+  <div class="lab">Trier par</div><div class="chips" id="sortChips"></div>
+  <div class="summary" id="summary"></div>
+  <div class="road"></div>
+</header>
+<main><div class="card" style="--d:60ms"><div id="list"><div class="mute">Recherche des stations…</div></div></div></main>
 </section>
 
 <style>
-.field{display:block;margin:12px 0}
-.field span{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
-.field select,.field input{width:100%;min-height:46px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
-.sw{display:flex;align-items:center;gap:12px;min-height:46px}
-.sw input{width:24px;height:24px;accent-color:var(--brand)}
-.res button{display:block;width:100%;text-align:left;border:0;background:var(--bg);border-radius:10px;padding:12px;margin-top:6px;min-height:44px}
+.field{display:block;margin:14px 0}
+.field span{display:block;color:var(--mute);font-size:14px;margin-bottom:6px;font-weight:500}
+.field select,.field input{width:100%;min-height:50px;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 14px;font-size:16px;transition:border-color .2s}
+.field select:focus,.field input:focus{outline:0;border-color:var(--brand)}
+.sw{display:flex;align-items:center;gap:12px;min-height:50px;font-weight:500}
+.tog{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:32px;background:var(--line);position:relative;transition:background .25s;margin:0}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .25s}
+.tog:checked{background:#14a05a}.tog:checked::after{transform:translateX(20px)}
+.res button{display:block;width:100%;text-align:left;border:0;background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:6px;min-height:46px;font-weight:600}
 .fl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .fl:first-child{border-top:0}
-.x{border:0;background:var(--brand2);color:var(--brand);border-radius:10px;min-height:40px;padding:6px 12px;font-weight:600}
+.x{border:0;background:#fde8e8;color:#c0262b;border-radius:12px;min-height:40px;padding:6px 14px;font-weight:700}
+@media (prefers-color-scheme:dark){.x{background:#3a1416;color:#ff8a8d}}
+.chosen{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--brand);border-radius:10px;padding:6px 10px;font-weight:600;font-size:14px}
 </style>
 <section id="v-reglages" hidden>
-  <h1>Réglages</h1>
-  <div class="card">
+<header class="band"><h1>Réglages</h1><div class="sub">Tout reste sur ton iPhone</div><div class="road"></div></header>
+<main>
+  <div class="card" style="--d:40ms">
+    <h2>Mon véhicule</h2>
     <label class="field"><span>Mon carburant</span><select id="sFuel"></select></label>
     <label class="field"><span>Rayon de recherche</span><select id="sRad"></select></label>
     <label class="field"><span>Taille du réservoir (litres), pour calculer l'économie sur un plein</span><input id="sTank" type="number" inputmode="numeric" min="10" max="200"></label>
   </div>
-  <div class="card">
+  <div class="card" style="--d:90ms">
     <h2>Ma position</h2>
-    <label class="sw"><input type="checkbox" id="sGps"><span>Utiliser la position GPS de l'iPhone</span></label>
-    <label class="field"><span>Ville de référence (utilisée si le GPS est coupé)</span><input id="sCity" type="search" placeholder="Ex. : Metz" autocomplete="off"></label>
-    <div class="mute" id="homeNow"></div>
+    <label class="sw"><input type="checkbox" class="tog" id="sGps"><span>Utiliser la position GPS de l'iPhone</span></label>
+    <label class="field"><span>Ville de secours (si le GPS est coupé)</span><input id="sCity" type="search" placeholder="Ex. : Metz" autocomplete="off"></label>
+    <div id="homeNow"></div>
     <div class="res" id="cityRes"></div>
   </div>
-  <div class="card">
-    <h2>Stations favorites</h2>
-    <div id="favEdit"></div>
-  </div>
-  <div class="card mute">
-    Prix : données officielles de l'État (prix-carburants.gouv.fr), mises à jour toutes les 10 minutes environ. Météo : Open-Meteo. Gratuit, sans compte, sans publicité. Tes réglages restent uniquement sur ton iPhone.
-  </div>
-</section>
+  <div class="card" style="--d:140ms"><h2>Stations favorites</h2><div id="favEdit"></div></div>
+  <div class="card mute" style="--d:190ms">Prix : données officielles de l'État (prix-carburants.gouv.fr), mises à jour toutes les 10 minutes environ. Météo : Open-Meteo. Gratuit, sans compte, sans publicité.</div>
 </main>
+</section>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;border:0;background:none;padding:8px 0 6px;min-height:58px;color:var(--mute);font-size:12px;font-weight:600}
-nav svg{display:block;margin:0 auto 2px;width:26px;height:26px}
-nav button.on{color:var(--brand)}
+nav{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;padding:6px;border-radius:26px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(10,40,60,.18);z-index:20}
+@media (prefers-color-scheme:dark){nav{background:rgba(18,30,42,.78)}}
+.pill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:20px;background:linear-gradient(120deg,#0b5d78,#1690b5);transition:transform .45s cubic-bezier(.3,1.4,.4,1);box-shadow:0 6px 16px rgba(11,93,120,.35)}
+nav button{position:relative;flex:1;border:0;background:none;min-height:56px;color:var(--mute);font-size:12px;font-weight:700;transition:color .3s}
+nav svg{display:block;margin:0 auto 2px;width:25px;height:25px;transition:transform .3s}
+nav button.on{color:#fff}
+nav button.on svg{transform:translateY(-1px) scale(1.08)}
 </style>
 <nav>
+  <span class="pill" id="pill"></span>
   <button data-go="accueil" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="4"/><path d="M12 3v3M4.2 7.2l2 2M19.8 7.2l-2 2M2 17h20M6 21h12"/></svg>Mon matin</button>
   <button data-go="carburant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 7h5v4H7zM15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Carburant</button>
-  <button data-go="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
+  <button data-go="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
 </nav>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FUELS={gazole:'Gazole',e10:'SP95-E10',sp95:'SP95',sp98:'SP98',e85:'E85',gplc:'GPL'};
+const FCOL={gazole:'#f2c200',e10:'#3cc35f',sp95:'#22a75e',sp98:'#12804a',e85:'#3b8bf0',gplc:'#a06cf5'};
 const RADS=[5,10,20,30];
 const DS='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records';
 const DEF={fuel:'gazole',radius:10,tank:70,gps:true,home:null,favs:[],sort:'prix'};
@@ -168,11 +282,10 @@ function setJ(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let S={...DEF,...(getJ('mm_reglages')||{})};
 if(!Array.isArray(S.favs))S.favs=[];
 const saveS=()=>setJ('mm_reglages',S);
-
-let pos=null,stations=getJ('mm_stations')||[],favData=getJ('mm_favs')||[],meteo=getJ('mm_meteo'),lastAt=getJ('mm_last')||0,busy=false;
+let pos=null,stations=getJ('mm_stations')||[],favData=getJ('mm_favs')||[],meteo=getJ('mm_meteo'),lastAt=getJ('mm_last')||0,busy=false,popId=null,view='accueil';
 
 /* ---------- outils ---------- */
-const eur=n=>n.toFixed(3).replace('.',',')+' €';
+const eur=n=>n.toFixed(3).replace('.',',');
 const eur2=n=>n.toFixed(2).replace('.',',')+' €';
 const km=d=>d==null?'':(d<1?Math.round(d*1000)+' m':d.toFixed(d<10?1:0).replace('.',',')+' km');
 const PETITS=new Set(['de','du','des','la','le','les','et','d','l','sur','en','aux','au']);
@@ -180,6 +293,8 @@ function titre(s){return String(s||'').toLowerCase().replace(/[a-zàâäéèêë
 function dist(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function age(iso){if(!iso)return '';const t=new Date(iso).getTime();if(!isFinite(t))return '';const m=(Date.now()-t)/60000;if(m<60)return 'il y a '+Math.max(1,Math.round(m))+' min';const h=m/60;if(h<24)return 'il y a '+Math.round(h)+' h';const d=Math.round(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')}
 const old=iso=>iso&&(Date.now()-new Date(iso).getTime())>3*864e5;
+const cap=s=>s.replace(/^./,c=>c.toUpperCase());
+function tcol(t){return t<=0?'#5aa8ff':t<6?'#4fc3e8':t<12?'#4fd1a5':t<18?'#a3d84f':t<24?'#ffc53d':'#ff7a45'}
 
 /* ---------- position ---------- */
 function gps(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('no'));navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude,label:'Autour de ma position'}),rej,{enableHighAccuracy:false,timeout:10000,maximumAge:600000})})}
@@ -217,103 +332,157 @@ async function fetchMeteo(p){
   return r.json();
 }
 const WX={0:'Ciel dégagé',1:'Plutôt dégagé',2:'Éclaircies',3:'Couvert',45:'Brouillard',48:'Brouillard givrant',51:'Bruine légère',53:'Bruine',55:'Bruine forte',56:'Bruine verglaçante',57:'Bruine verglaçante',61:'Pluie faible',63:'Pluie',65:'Forte pluie',66:'Pluie verglaçante',67:'Pluie verglaçante',71:'Neige faible',73:'Neige',75:'Forte neige',77:'Grains de neige',80:'Averses',81:'Averses',82:'Fortes averses',85:'Averses de neige',86:'Averses de neige',95:'Orage',96:'Orage et grêle',99:'Orage et grêle'};
-function kind(c){if(c<=1)return'sun';if(c==2)return'part';if(c==3)return'cloud';if(c<=48)return'fog';if(c>=95)return'storm';if((c>=71&&c<=77)||c==85||c==86)return'snow';return'rain'}
-const CL='<path d="M18 40h26a9 9 0 0 0 0-18 13 13 0 0 0-25-3 10 10 0 0 0-1 21z" fill="#c9d6de" stroke="#8fa3b0" stroke-width="1.5"/>';
+function kind(c){if(c<=1)return'clear';if(c==2)return'part';if(c==3)return'cloud';if(c<=48)return'fog';if(c>=95)return'storm';if((c>=71&&c<=77)||c==85||c==86)return'snow';return'rain'}
+const CL='<path d="M18 40h26a9 9 0 0 0 0-18 13 13 0 0 0-25-3 10 10 0 0 0-1 21z" fill="#dfe8ee" stroke="#9fb2c0" stroke-width="1.5"/>';
 function ico(c,day=1){
   const k=kind(c);
   const sun=day?'<circle cx="22" cy="22" r="9" fill="#ffb703"/><g stroke="#ffb703" stroke-width="3" stroke-linecap="round"><path d="M22 5v4M22 35v4M5 22h4M35 22h4M10 10l3 3M31 31l3 3M10 34l3-3M31 13l3-3"/></g>':'<path d="M28 8a14 14 0 1 0 12 20A11 11 0 0 1 28 8z" fill="#f2d16b"/>';
   let s='';
-  if(k=='sun')s='<g transform="translate(6 8)">'+sun+'</g>';
+  if(k=='clear')s='<g transform="translate(6 8)">'+sun+'</g>';
   else if(k=='part')s=sun+CL.replace('<path','<path transform="translate(4 6)"');
   else if(k=='cloud')s=CL.replace('<path','<path transform="translate(2 2)"');
-  else if(k=='fog')s=CL+'<g stroke="#8fa3b0" stroke-width="3" stroke-linecap="round"><path d="M12 47h32M18 53h28"/></g>';
+  else if(k=='fog')s=CL+'<g stroke="#9fb2c0" stroke-width="3" stroke-linecap="round"><path d="M12 47h32M18 53h28"/></g>';
   else if(k=='rain')s=CL+'<g stroke="#2f8fd8" stroke-width="3" stroke-linecap="round"><path d="M22 46l-3 7M32 46l-3 7M42 46l-3 7"/></g>';
   else if(k=='snow')s=CL+'<g fill="#7fb8e0"><circle cx="20" cy="50" r="3"/><circle cx="31" cy="54" r="3"/><circle cx="42" cy="50" r="3"/></g>';
   else s=CL+'<path d="M32 42l-6 9h6l-4 9 10-12h-6l4-6z" fill="#ffb703"/>';
   return '<svg viewBox="0 0 56 60" aria-hidden="true">'+s+'</svg>';
 }
 
+/* ---------- ciel animé ---------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function buildSky(){
+  $('#stars').innerHTML=Array.from({length:70},()=>`<i style="left:${rnd(0,100)}%;top:${rnd(0,75)}%;--t:${rnd(0,3).toFixed(2)}s;opacity:${rnd(.4,1).toFixed(2)}"></i>`).join('');
+  const cloud='<svg viewBox="0 0 180 90"><path d="M40 80h105a30 30 0 0 0 0-60 45 45 0 0 0-85-6 34 34 0 0 0-20 66z" fill="rgba(255,255,255,.5)"/></svg>';
+  $('#clouds').innerHTML=[[12,1,70,-10],[38,.7,95,-50],[58,1.25,120,-80],[24,.55,80,-30]].map(([y,k,s,dl])=>`<div class="cloud" style="--y:${y}%;--k:${k};--s:${s}s;--dl:${dl}s">${cloud}</div>`).join('');
+  $('#rain').innerHTML=Array.from({length:70},()=>`<i style="--x:${rnd(-5,105)}%;--s:${rnd(.5,.9).toFixed(2)}s;--dl:${rnd(-1,0).toFixed(2)}s"></i>`).join('');
+  $('#snow').innerHTML=Array.from({length:45},()=>`<i style="--x:${rnd(0,100)}%;--z:${rnd(3,7).toFixed(1)}px;--s:${rnd(5,10).toFixed(1)}s;--dl:${rnd(-10,0).toFixed(1)}s"></i>`).join('');
+}
+function setScene(){
+  const sky=$('#sky'),h=new Date().getHours();
+  let base=h<7||h>=19?'night':'day',w='clear';
+  if(meteo&&meteo.current){
+    const c=meteo.current;base=c.is_day?'day':'night';w=kind(c.weather_code);
+    const d=meteo.daily,now=Date.now(),near=t=>t&&Math.abs(new Date(t).getTime()-now)<70*60000;
+    if(c.is_day&&(near(d.sunrise[0])||near(d.sunset[0])))base='dawn';
+  }
+  sky.className='sky '+base+' w-'+w;
+  const show={stars:base=='night'&&['clear','part','cloud'].includes(w),sun:base!='night'&&['clear','part'].includes(w),moon:base=='night'&&['clear','part'].includes(w),clouds:w!='clear',fog:w=='fog',rain:w=='rain'||w=='storm',snow:w=='snow',flash:w=='storm'};
+  for(const el of sky.querySelectorAll('[data-only]'))el.style.display=show[el.dataset.only]?'block':'none';
+}
+
 /* ---------- affichage ---------- */
 function head(){
   const d=new Date(),h=d.getHours();
-  $('#date').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
+  $('#date').textContent=cap(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));
   $('#hello').textContent=h<5?'Bonne nuit':h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
-  const w=pos?pos.label:(S.home?'Autour de '+S.home.label:'');
-  $('#where').textContent=w;$('#where2').textContent=w+(w?' · ':'')+'rayon '+S.radius+' km';
+  const w=pos?pos.label:(S.home?'Autour de '+S.home.label:(busy?'Recherche de ta position…':'Position inconnue'));
+  $('#where').textContent=w;$('#where2').textContent=w+' · rayon '+S.radius+' km';
   $('#maj').textContent=lastAt?'Mis à jour à '+new Date(lastAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Pas encore de données';
+  document.documentElement.style.setProperty('--fc',FCOL[S.fuel]);
 }
+const WARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5" stroke-linecap="round"/></svg>';
+const OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>';
 function drawMeteo(){
-  const el=$('#meteo'),al=$('#alerts');
-  if(!meteo||!meteo.current){if(!pos&&!S.home)el.innerHTML='<div class="err">Indique ta ville dans Réglages, ou autorise la localisation.</div>';return}
+  setScene();
+  if(!meteo||!meteo.current){if(!pos&&!S.home&&!busy){$('#hours').innerHTML='<div class="err">Indique ta ville dans Réglages, ou autorise la localisation.</div>';$('#days').innerHTML=''}return}
   const c=meteo.current,dd=meteo.daily,hh=meteo.hourly;
+  $('#tnum').textContent=Math.round(c.temperature_2m)+'°';
+  $('#cond').textContent=WX[c.weather_code]||'';
+  $('#feel').textContent='Ressenti '+Math.round(c.apparent_temperature)+'° · vent '+Math.round(c.wind_speed_10m)+' km/h';
+  const hm=t=>(t||'').slice(11,16).replace(':',' h ');
+  $('#sunline').innerHTML=`<span>Lever ${hm(dd.sunrise[0])}</span><span>Coucher ${hm(dd.sunset[0])}</span><span>Min ${Math.round(dd.temperature_2m_min[0])}° · Max ${Math.round(dd.temperature_2m_max[0])}°</span>`;
   const now=(c.time||'').slice(0,13);let i0=hh.time.findIndex(t=>t.slice(0,13)===now);if(i0<0)i0=0;
-  const hours=hh.time.slice(i0+1,i0+13).map((t,k)=>{const i=i0+1+k;return`<div class="h">${t.slice(11,13)} h${ico(hh.weather_code[i],hh.is_day[i])}<b>${Math.round(hh.temperature_2m[i])}°</b><span class="mute">${hh.precipitation_probability[i]??0} %</span></div>`}).join('');
-  const days=dd.time.map((t,i)=>{const lab=i==0?"Aujourd'hui":i==1?'Demain':new Date(t+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,x=>x.toUpperCase());return`<div class="day"><span>${lab}</span>${ico(dd.weather_code[i])}<span class="mute">${esc(WX[dd.weather_code[i]]||'')} · pluie ${dd.precipitation_probability_max[i]??0}&nbsp;%</span><span class="t">${Math.round(dd.temperature_2m_min[i])}° / <b>${Math.round(dd.temperature_2m_max[i])}°</b></span></div>`}).join('');
-  const sr=(dd.sunrise[0]||'').slice(11,16).replace(':',' h '),ss=(dd.sunset[0]||'').slice(11,16).replace(':',' h ');
-  el.innerHTML=`<div class="wx">${ico(c.weather_code,c.is_day)}<div><div class="temp">${Math.round(c.temperature_2m)}°</div><div><b>${esc(WX[c.weather_code]||'')}</b></div><div class="mute">Ressenti ${Math.round(c.apparent_temperature)}° · vent ${Math.round(c.wind_speed_10m)} km/h</div></div></div><div class="mute" style="margin-top:8px">Lever ${sr} · coucher ${ss}</div><div class="hours">${hours}</div><div class="days">${days}</div>`;
-  // alertes route
+  $('#hours').innerHTML=hh.time.slice(i0,i0+14).map((t,k)=>{const i=i0+k;return`<div class="h${k==0?' now':''}" style="--d:${k*40}ms">${k==0?'Maint.':t.slice(11,13)+' h'}${ico(hh.weather_code[i],hh.is_day[i])}<b>${Math.round(hh.temperature_2m[i])}°</b><small>${hh.precipitation_probability[i]??0}&nbsp;%</small></div>`}).join('');
+  const lo=Math.min(...dd.temperature_2m_min),hi=Math.max(...dd.temperature_2m_max),sp=Math.max(1,hi-lo);
+  $('#days').innerHTML=dd.time.map((t,i)=>{const a=dd.temperature_2m_min[i],b=dd.temperature_2m_max[i];const lab=i==0?"Aujourd'hui":i==1?'Demain':cap(new Date(t+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'}));const p=dd.precipitation_probability_max[i]??0;return`<div class="drow"><span>${lab}${p>=30?`<br><span class="rp">pluie ${p}&nbsp;%</span>`:''}</span>${ico(dd.weather_code[i])}<span class="lo">${Math.round(a)}°</span><span class="bar"><i style="left:${(a-lo)/sp*100}%;width:${Math.max(6,(b-a)/sp*100)}%;background:linear-gradient(90deg,${tcol(a)},${tcol(b)});--d:${i*90}ms"></i></span><span class="hi">${Math.round(b)}°</span></div>`}).join('');
   const A=[],codes=hh.weather_code.slice(i0,i0+18),tmin=Math.min(dd.temperature_2m_min[0],dd.temperature_2m_min[1]??99);
   if(codes.some(x=>[56,57,66,67].includes(x)))A.push('Pluie ou bruine verglaçante annoncée : routes très glissantes.');
-  else if(tmin<=1||c.temperature_2m<=2)A.push('Risque de verglas ('+Math.round(tmin)+'° au plus bas) : prudence sur la route et pense à gratter le pare-brise.');
+  else if(tmin<=1||c.temperature_2m<=2)A.push('Risque de verglas ('+Math.round(tmin)+'° au plus bas) : prudence sur la route, pense à gratter le pare-brise.');
   if(codes.some(x=>(x>=71&&x<=77)||x==85||x==86))A.push('Neige annoncée dans les prochaines heures.');
-  if((dd.wind_gusts_10m_max[0]||0)>=70)A.push('Rafales de vent jusqu\'à '+Math.round(dd.wind_gusts_10m_max[0])+' km/h aujourd\'hui.');
+  if((dd.wind_gusts_10m_max[0]||0)>=70)A.push("Rafales jusqu'à "+Math.round(dd.wind_gusts_10m_max[0])+" km/h aujourd'hui.");
   if(codes.slice(0,4).some(x=>x==45||x==48))A.push('Brouillard : allume tes feux de croisement.');
   if(codes.some(x=>x>=95))A.push('Orages possibles.');
-  al.innerHTML=(A.length?A.map(a=>`<div class="alert">⚠︎ <span>${esc(a)}</span></div>`).join(''):'<div class="alert ok">Pas de piège météo sur la route d\'ici demain.</div>')+'<div class="mute" style="margin:4px 2px">Alertes officielles : <a href="https://vigilance.meteofrance.fr/fr" target="_blank" rel="noopener">Vigilance Météo-France</a></div>';
-}
-function stationHTML(s,best,min,isFav){
-  const nav=`https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`,wz=`https://waze.com/ul?ll=${s.lat},${s.lon}&navigate=yes`;
-  const d=s.prix-min;
-  return`<div class="st${best?' best':''}"><div><div class="adr">${esc(s.adr)}${best?'<span class="tag">Le moins cher</span>':''}</div><div class="meta">${esc(s.cp)} ${esc(s.ville)}${s.d!=null?' · '+km(s.d):''}</div><div class="meta"${old(s.maj)?' style="color:var(--bad)"':''}>Prix ${age(s.maj)}${old(s.maj)?' (ancien)':''}</div></div><div><div class="pr">${eur(s.prix).replace(' €','<small> €</small>')}</div><div class="diff">${best?'':'+'+(d*100).toFixed(1).replace('.',',')+' cts'}</div></div><div class="acts"><a href="${nav}" target="_blank" rel="noopener">Plans</a><a href="${wz}" target="_blank" rel="noopener">Waze</a><button class="fav${isFav?' on':''}" data-fav="${esc(s.id)}" data-lab="${esc(s.adr+', '+s.ville)}">${isFav?'★ Favori':'☆ Favori'}</button></div></div>`;
+  $('#alerts').innerHTML=(A.length?A.map((a,i)=>`<div class="alert" style="--d:${i*90}ms">${WARN}<span>${esc(a)}</span></div>`).join(''):`<div class="alert ok" style="--d:0ms">${OK}<span>Pas de piège météo sur la route d'ici demain.</span></div>`)+'<a class="vig" href="https://vigilance.meteofrance.fr/fr" target="_blank" rel="noopener">Vigilance officielle Météo-France ›</a>';
 }
 const isFav=id=>S.favs.some(f=>String(f.id)===String(id));
-function drawFuel(){
-  const name=FUELS[S.fuel];
-  $('#fuelTitle').textContent=name+' le moins cher';
-  const top=$('#topFuel'),list=$('#list');
-  if(!stations.length){const m=(!pos&&!S.home)?'<div class="err">Indique ta ville dans Réglages, ou autorise la localisation.</div>':busy?'<div class="load">Recherche des stations…</div>':'<div class="mute">Aucune station trouvée pour le '+esc(name)+' dans un rayon de '+S.radius+' km. Augmente le rayon dans l\'onglet Carburant.</div>';top.innerHTML=m;list.innerHTML=m;return}
-  const min=Math.min(...stations.map(s=>s.prix)),avg=stations.reduce((a,s)=>a+s.prix,0)/stations.length;
-  const gain=(avg-min)*S.tank;
-  top.innerHTML=stations.slice(0,3).map((s,i)=>stationHTML(s,i==0,min,isFav(s.id))).join('')+(gain>=0.5?`<div class="save">Sur un plein de ${S.tank} L, tu économises environ <b>${eur2(gain)}</b> par rapport au prix moyen autour de toi.</div>`:'');
-  const arr=[...stations].sort((a,b)=>S.sort==='dist'?(a.d??0)-(b.d??0):a.prix-b.prix);
-  list.innerHTML=`<div class="mute" style="margin-bottom:4px">${stations.length} station${stations.length>1?'s':''} · de ${eur(min)} à ${eur(Math.max(...stations.map(s=>s.prix)))}</div>`+arr.map(s=>stationHTML(s,s.prix===min,min,isFav(s.id))).join('');
+const STAR=on=>`<svg viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>`;
+const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>';
+const links=s=>({plans:`https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`,waze:`https://waze.com/ul?ll=${s.lat},${s.lon}&navigate=yes`});
+function favBtn(s){const on=isFav(s.id);return`<button class="fav${on?' on':''}${String(popId)===String(s.id)?' pop':''}" data-fav="${esc(s.id)}" data-lab="${esc(s.adr+', '+s.ville)}">${STAR(on)}${on?'Favori':'Favori'}</button>`}
+function stationHTML(s,i,min,max){
+  const r=max>min?(s.prix-min)/(max-min):0,rk=r<.34?0:r<.67?1:2,L=links(s),d=s.prix-min;
+  return`<div class="st r${rk}" style="--d:${Math.min(i,12)*45}ms"><div class="st-top"><div class="st-info"><div class="adr">${esc(s.adr)}</div><div class="meta">${esc(s.cp)} ${esc(s.ville)}${s.d!=null?' · '+km(s.d):''}</div></div><div class="price"><span class="num" data-v="${s.prix}">${eur(s.prix)}</span><small>€</small></div></div><div class="gauge"><i data-l="${(r*100).toFixed(1)}"></i></div><div class="st-bot"><span class="${old(s.maj)?'old':''}">Prix ${age(s.maj)}${old(s.maj)?' (ancien)':''}</span><span>${d<0.0005?'<b>Le moins cher</b>':'+'+(d*100).toFixed(1).replace('.',',')+' cts/L'}</span></div><div class="acts"><a href="${L.plans}" target="_blank" rel="noopener">${PIN}Plans</a><a href="${L.waze}" target="_blank" rel="noopener">Waze</a>${favBtn(s)}</div></div>`;
+}
+const FAIL='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 7h5v4H7zM15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>';
+function drawFuel(err){
+  const name=FUELS[S.fuel],pump=$('#pump'),list=$('#list'),others=$('#others');
+  if(!stations.length){
+    const m=err?'Prix indisponibles pour le moment. Réessaie dans un instant.':(!pos&&!S.home&&!busy)?'Indique ta ville dans Réglages, ou autorise la localisation.':busy?'Recherche des stations…':'Aucune station trouvée pour le '+esc(name)+' dans un rayon de '+S.radius+' km. Augmente le rayon dans Carburant.';
+    pump.innerHTML=`<div class="pump"><div class="ptitle"><span class="fbadge">${esc(name)}</span>Le moins cher autour de toi</div><div class="screen"><div class="digits">-,---<small>€</small></div></div><div class="smeta">${m}</div></div>`;
+    list.innerHTML=FAIL+m+'</div>';others.hidden=true;$('#summary').innerHTML='';return}
+  const prices=stations.map(s=>s.prix),min=Math.min(...prices),max=Math.max(...prices),avg=prices.reduce((a,b)=>a+b,0)/prices.length;
+  const b=stations[0],L=links(b),gain=(avg-min)*S.tank;
+  pump.innerHTML=`<div class="pump"><div class="ptitle"><span class="fbadge">${esc(name)}</span>Le moins cher autour de toi</div><div class="screen"><div class="digits"><span class="num" data-v="${b.prix}">${eur(b.prix)}</span><small>€/L</small></div></div><div class="sname">${esc(b.adr)}</div><div class="smeta">${esc(b.cp)} ${esc(b.ville)}${b.d!=null?' · '+km(b.d):''} · prix ${age(b.maj)}</div><div class="go"><a class="main" href="${L.plans}" target="_blank" rel="noopener">${PIN}Y aller</a><a href="${L.waze}" target="_blank" rel="noopener">Waze</a></div>${gain>=0.5?`<div class="saving"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffc53d" stroke="#e09b00" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#8a5a00" font-family="Outfit,sans-serif">€</text></svg><span>Sur un plein de ${S.tank} L, tu gagnes environ <b><span class="num" data-v="${gain}" data-f="2">${eur2(gain)}</span></b> par rapport au prix moyen du coin.</span></div>`:''}</div>`;
+  others.hidden=stations.length<2;
+  $('#top2').innerHTML=stations.slice(1,3).map((s,i)=>stationHTML(s,i,min,max)).join('');
+  const arr=[...stations].sort((a,c)=>S.sort==='dist'?(a.d??0)-(c.d??0):a.prix-c.prix);
+  list.innerHTML=arr.map((s,i)=>stationHTML(s,i,min,max)).join('');
+  $('#summary').innerHTML=`<div><b>${eur(min)}</b><span>le moins cher</span></div><div><b>${eur(avg)}</b><span>moyenne</span></div><div><b>${stations.length}</b><span>station${stations.length>1?'s':''}</span></div>`;
 }
 function drawFavs(){
   const c=$('#favCard');c.hidden=!S.favs.length;if(!S.favs.length)return;
   const byId=new Map(favData.map(f=>[String(f.id),f]));
-  $('#favs').innerHTML=S.favs.map(f=>{const s=byId.get(String(f.id));return`<div class="st"><div><div class="adr">${esc(f.label)}</div><div class="meta">${s&&s.prix?(s.d!=null?km(s.d)+' · ':'')+'prix '+age(s.maj):'Pas de '+esc(FUELS[S.fuel])+' ici'}</div></div><div class="pr">${s&&s.prix?eur(s.prix).replace(' €','<small> €</small>'):'—'}</div></div>`}).join('');
+  const ps=stations.map(s=>s.prix),min=ps.length?Math.min(...ps):0,max=ps.length?Math.max(...ps):0;
+  $('#favs').innerHTML=S.favs.map((f,i)=>{const s=byId.get(String(f.id));if(!s||!s.prix)return`<div class="st" style="--d:${i*45}ms"><div class="adr">${esc(f.label)}</div><div class="meta">Pas de ${esc(FUELS[S.fuel])} ici, ou prix indisponible.</div></div>`;return stationHTML(s,i,Math.min(min||s.prix,s.prix),Math.max(max||s.prix,s.prix))}).join('');
 }
 function drawSettings(){
   const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`).join('');
   $('#sFuel').innerHTML=opt(FUELS,S.fuel);
   $('#sRad').innerHTML=opt(Object.fromEntries(RADS.map(r=>[r,r+' km'])),S.radius);
   $('#sTank').value=S.tank;$('#sGps').checked=!!S.gps;
-  $('#homeNow').textContent=S.home?'Ville enregistrée : '+S.home.label:'Aucune ville enregistrée.';
-  $('#favEdit').innerHTML=S.favs.length?S.favs.map((f,i)=>`<div class="fl"><span class="sp">${esc(f.label)}</span><button class="x" data-del="${i}">Retirer</button></div>`).join(''):'<div class="mute">Touche « ☆ Favori » sous une station pour l\'ajouter ici.</div>';
-  const chip=(arr,cur,attr)=>arr.map(([k,l])=>`<button class="chip${String(k)===String(cur)?' on':''}" ${attr}="${k}">${esc(l)}</button>`).join('');
-  $('#fuelChips').innerHTML=chip(Object.entries(FUELS),S.fuel,'data-fuel');
+  $('#homeNow').innerHTML=S.home?`<span class="chosen">Ville enregistrée : ${esc(S.home.label)}</span>`:'<span class="mute">Aucune ville enregistrée.</span>';
+  $('#favEdit').innerHTML=S.favs.length?S.favs.map((f,i)=>`<div class="fl"><span style="flex:1;font-weight:600">${esc(f.label)}</span><button class="x" data-del="${i}">Retirer</button></div>`).join(''):'<div class="mute">Touche « Favori » sous une station pour l\'ajouter ici.</div>';
+  const chip=(arr,cur,attr,col)=>arr.map(([k,l])=>`<button class="chip${String(k)===String(cur)?' on':''}" ${attr}="${k}">${col?`<span class="dot" style="--c:${FCOL[k]}"></span>`:''}${esc(l)}</button>`).join('');
+  $('#fuelChips').innerHTML=chip(Object.entries(FUELS),S.fuel,'data-fuel',1);
   $('#radChips').innerHTML=chip(RADS.map(r=>[r,r+' km']),S.radius,'data-rad');
   $('#sortChips').innerHTML=chip([['prix','Prix'],['dist','Distance']],S.sort,'data-sort');
 }
-function drawAll(){head();drawMeteo();drawFuel();drawFavs();drawSettings()}
+function animate(){
+  requestAnimationFrame(()=>{for(const g of document.querySelectorAll('.gauge i[data-l]'))g.style.left=g.dataset.l+'%'});
+  if(RM)return;
+  for(const el of document.querySelectorAll('.num[data-v]:not([data-done])')){
+    el.dataset.done=1;const v=+el.dataset.v,f=+(el.dataset.f||3),from=f==2?0:v+0.25,t0=performance.now(),D=f==2?1300:1000;
+    const fmt=x=>f==2?eur2(x):eur(x);
+    const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(v-from)*e);if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  }
+}
+function drawAll(err){head();drawMeteo();drawFuel(err);drawFavs();drawSettings();animate();popId=null}
 
 /* ---------- actualisation ---------- */
 async function refresh(onlyFuel){
-  if(busy)return;busy=true;$('#refresh').textContent='…';
+  if(busy)return;busy=true;document.body.classList.add('busy');let err=false;
   try{
     pos=await getPos();head();
-    if(!pos){drawAll();return}
-    const jobs=[fetchStations(pos),fetchFavs(pos),onlyFuel?Promise.resolve(meteo):fetchMeteo(pos)];
-    const [a,b,c]=await Promise.allSettled(jobs);
-    if(a.status==='fulfilled'){stations=a.value;setJ('mm_stations',stations)}else{stations=[];$('#topFuel').innerHTML='<div class="err">Prix indisponibles pour le moment. Réessaie dans un instant.</div>'}
+    if(!pos)return;
+    const [a,b,c]=await Promise.allSettled([fetchStations(pos),fetchFavs(pos),onlyFuel&&meteo?Promise.resolve(meteo):fetchMeteo(pos)]);
+    if(a.status==='fulfilled'){stations=a.value;setJ('mm_stations',stations)}else{stations=[];err=true}
     if(b.status==='fulfilled'){favData=b.value;setJ('mm_favs',favData)}
     if(c.status==='fulfilled'&&c.value){meteo=c.value;setJ('mm_meteo',meteo)}
     lastAt=Date.now();setJ('mm_last',lastAt);
-  }finally{busy=false;$('#refresh').textContent='Actualiser';drawAll()}
+  }finally{busy=false;document.body.classList.remove('busy');drawAll(err)}
 }
 
-/* ---------- événements ---------- */
-function go(v){for(const s of ['accueil','carburant','reglages'])$('#v-'+s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));scrollTo(0,0)}
+/* ---------- navigation et événements ---------- */
+const VIEWS=['accueil','carburant','reglages'];
+function go(v){
+  view=v;
+  for(const s of VIEWS){const el=$('#v-'+s);const on=s===v;el.hidden=!on;if(on){for(const c of el.querySelectorAll('.card,.st,.h,.alert')){c.style.animation='none';void c.offsetWidth;c.style.animation=''}}}
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+  $('#pill').style.transform=`translateX(${VIEWS.indexOf(v)*100}%)`;
+  scrollTo({top:0});
+  document.querySelectorAll('.num[data-done]').forEach(n=>n.removeAttribute('data-done'));animate();
+}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.go){go(t.dataset.go);return}
@@ -321,9 +490,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.fuel){S.fuel=t.dataset.fuel;saveS();stations=[];drawAll();refresh(true);return}
   if(t.dataset.rad){S.radius=+t.dataset.rad;saveS();stations=[];drawAll();refresh(true);return}
   if(t.dataset.sort){S.sort=t.dataset.sort;saveS();drawAll();return}
-  if(t.dataset.fav){const id=t.dataset.fav;if(isFav(id))S.favs=S.favs.filter(f=>String(f.id)!==String(id));else S.favs.push({id,label:t.dataset.lab});saveS();drawAll();refresh(true);return}
+  if(t.dataset.fav){const id=t.dataset.fav;if(isFav(id))S.favs=S.favs.filter(f=>String(f.id)!==String(id));else{S.favs.push({id,label:t.dataset.lab});popId=id}saveS();drawAll();refresh(true);return}
   if(t.dataset.del){S.favs.splice(+t.dataset.del,1);saveS();drawAll();return}
-  if(t.dataset.city){const c=cityList[+t.dataset.city];S.home=c;saveS();$('#cityRes').innerHTML='';$('#sCity').value='';drawAll();refresh();return}
+  if(t.dataset.city){const c=cityList[+t.dataset.city];if(c){S.home=c;saveS()}$('#cityRes').innerHTML='';$('#sCity').value='';drawAll();refresh();return}
 });
 $('#sFuel').addEventListener('change',e=>{S.fuel=e.target.value;saveS();stations=[];drawAll();refresh(true)});
 $('#sRad').addEventListener('change',e=>{S.radius=+e.target.value;saveS();stations=[];drawAll();refresh(true)});
@@ -340,8 +509,9 @@ $('#sCity').addEventListener('input',e=>{
   if(q.length<3){$('#cityRes').innerHTML='';return}
   cityT=setTimeout(async()=>{const r=await searchCity(q);cityList=r||[];$('#cityRes').innerHTML=r===null?'<div class="err">Recherche impossible pour le moment.</div>':cityList.length?cityList.map((c,i)=>`<button data-city="${i}">${esc(c.label)} <span class="mute">${esc(c.cp)}</span></button>`).join(''):'<div class="mute">Aucune ville trouvée.</div>'},350);
 });
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastAt>10*60000)refresh()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){head();setScene();if(Date.now()-lastAt>10*60000)refresh()}});
 
+buildSky();
 drawAll();
 refresh();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
