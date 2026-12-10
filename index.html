@@ -213,7 +213,19 @@ h2 svg{width:22px;height:22px}
 .ddopt .dot{box-shadow:none}
 .chk{width:22px;height:22px;margin-left:auto}
 .kmv{font-family:"Chakra Petch",monospace;font-size:20px;min-width:1.6em}
-.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.avail{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.12);font-weight:600;font-size:15px}
+.avail .tog:checked{background:#2fd27a}
+.okline,.availnote{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--good);margin-bottom:4px}
+.okline svg,.availnote svg,.outbadge svg,.outh svg{flex:none;width:18px;height:18px}
+.availnote{color:#6dffa8;margin-top:12px;font-weight:500}
+.outh{color:var(--bad);margin-top:18px;padding-top:14px;border-top:2px dashed var(--line)}
+.outst{opacity:.75}
+.outst .adr{text-decoration:line-through;text-decoration-color:var(--bad)}
+.outbadge{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 10px;border-radius:10px;background:#fde8e8;color:#c0262b;font-size:13px;font-weight:700}
+@media (prefers-color-scheme:dark){.outbadge{background:#3a1416;color:#ff8a8d}}
+.outhint{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--soft);color:var(--mute);font-size:14px}
+.outsum b{color:#ffd0d0}
+.summary{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:16px}
 .summary div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}
 .summary b{display:block;font-family:"Chakra Petch",monospace;font-size:20px;white-space:nowrap}
 .summary span{font-size:12px;opacity:.8}
@@ -224,6 +236,7 @@ h2 svg{width:22px;height:22px}
   <div class="sub" id="where2"></div>
   <div class="lab">Carburant</div><div class="dd" id="ddFuel"></div>
   <div class="lab">Distance autour de moi</div><div class="dd" id="ddRad"></div>
+  <label class="avail"><input type="checkbox" class="tog" id="hideOut"><span id="hideLab">Seulement les stations où il en reste</span></label>
   <div class="lab">Trier par</div><div class="chips" id="sortChips"></div>
   <div class="summary" id="summary"></div>
   <div class="road"></div>
@@ -294,7 +307,7 @@ const SHORT={gazole:'Gazole',e10:'SP95-E10',sp95:'SP95',sp98:'SP98',e85:'E85',gp
 const FCOL={gazole:'#f2c200',e10:'#3cc35f',sp95:'#22a75e',sp98:'#12804a',e85:'#3b8bf0',gplc:'#a06cf5'};
 const RADS=[5,10,15,20];
 const DS='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records';
-const DEF={fuel:'gazole',radius:10,tank:70,gps:true,home:null,favs:[],sort:'prix'};
+const DEF={fuel:'gazole',radius:10,tank:70,gps:true,home:null,favs:[],sort:'prix',hideOut:true};
 
 function getJ(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function setJ(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -302,7 +315,7 @@ let S={...DEF,...(getJ('mm_reglages')||{})};
 if(!RADS.includes(+S.radius))S.radius=S.radius>20?20:10;
 if(!Array.isArray(S.favs))S.favs=[];
 const saveS=()=>setJ('mm_reglages',S);
-let openDD=null,pos=null,stations=getJ('mm_stations')||[],favData=getJ('mm_favs')||[],meteo=getJ('mm_meteo'),lastAt=getJ('mm_last')||0,busy=false,popId=null,view='accueil';
+let ruptures=getJ('mm_rupt')||[],openDD=null,pos=null,stations=getJ('mm_stations')||[],favData=getJ('mm_favs')||[],meteo=getJ('mm_meteo'),lastAt=getJ('mm_last')||0,busy=false,popId=null,view='accueil';
 
 /* ---------- outils ---------- */
 const eur=n=>n.toFixed(3).replace('.',',');
@@ -335,13 +348,21 @@ async function fetchStations(p){
   const j=await r.json();
   return(j.results||[]).map(x=>norm(x,f,p)).filter(Boolean);
 }
+async function fetchRuptures(p){
+  const f=S.fuel;
+  const where=`within_distance(geom, geom'POINT(${p.lon.toFixed(5)} ${p.lat.toFixed(5)})', ${S.radius}km) and ${f}_rupture_type = 'temporaire'`;
+  const r=await fetch(DS+'?'+new URLSearchParams({where,limit:'100'}));
+  if(!r.ok)throw new Error('ruptures '+r.status);
+  const j=await r.json();
+  return(j.results||[]).map(x=>{const g=x.geom||{};let lat=+(g.lat??NaN),lon=+(g.lon??NaN);if(!isFinite(lat)){lat=+x.latitude/100000;lon=+x.longitude/100000}if(!isFinite(lat))return null;return{id:x.id,adr:titre(x.adresse),ville:titre(x.ville),cp:x.cp||'',lat,lon,debut:x[f+'_rupture_debut'],d:dist(p,{lat,lon})}}).filter(Boolean).sort((a,b)=>a.d-b.d);
+}
 async function fetchFavs(p){
   if(!S.favs.length)return[];
   const where=S.favs.map(v=>'id='+(+v.id)).join(' or ');
   const r=await fetch(DS+'?'+new URLSearchParams({where,limit:'50'}));
   if(!r.ok)throw new Error('favoris '+r.status);
   const j=await r.json();
-  return(j.results||[]).map(x=>{const n=norm(x,S.fuel,p);return n||{id:x.id,adr:titre(x.adresse),ville:titre(x.ville),prix:null}});
+  return(j.results||[]).map(x=>{const n=norm(x,S.fuel,p);return n||{id:x.id,adr:titre(x.adresse),ville:titre(x.ville),prix:null,out:x[S.fuel+'_rupture_type']==='temporaire',debut:x[S.fuel+'_rupture_debut']}});
 }
 
 /* ---------- météo ---------- */
@@ -443,17 +464,26 @@ function drawFuel(err){
   const prices=stations.map(s=>s.prix),min=Math.min(...prices),max=Math.max(...prices),avg=prices.reduce((a,b)=>a+b,0)/prices.length;
   const b=stations[0],L=links(b),gain=(avg-min)*S.tank;
   pump.innerHTML=`<div class="pump"><div class="ptitle"><span class="fbadge">${esc(SHORT[S.fuel])}</span>Le moins cher autour de toi</div><div class="screen"><div class="digits"><span class="num" data-v="${b.prix}">${eur(b.prix)}</span><small>€/L</small></div></div><div class="sname">${esc(b.adr)}</div><div class="smeta">${esc(b.cp)} ${esc(b.ville)}${b.d!=null?' · '+km(b.d):''} · prix ${age(b.maj)}</div><div class="go"><a class="main" href="${L.waze}" target="_blank" rel="noopener">${PIN}Y aller avec Waze</a></div>${gain>=0.5?`<div class="saving"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffc53d" stroke="#e09b00" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#8a5a00" font-family="Outfit,sans-serif">€</text></svg><span>Sur un plein de ${S.tank} L, tu gagnes environ <b><span class="num" data-v="${gain}" data-f="2">${eur2(gain)}</span></b> par rapport au prix moyen du coin.</span></div>`:''}</div>`;
+  pump.querySelector('.pump').insertAdjacentHTML('beforeend',`<div class="availnote">${OKS}<span>${esc(name)} disponible ici (aucune rupture signalée)${ruptures.length?` · ${ruptures.length} station${ruptures.length>1?'s':''} en rupture autour de toi, retirée${ruptures.length>1?'s':''} de la liste`:''}</span></div>`);
   others.hidden=stations.length<2;
   $('#top2').innerHTML=stations.slice(1,3).map((s,i)=>stationHTML(s,i,min,max)).join('');
   const arr=[...stations].sort((a,c)=>S.sort==='dist'?(a.d??0)-(c.d??0):a.prix-c.prix);
-  list.innerHTML=arr.map((s,i)=>stationHTML(s,i,min,max)).join('');
-  $('#summary').innerHTML=`<div><b>${eur(min)}</b><span>le moins cher</span></div><div><b>${eur(avg)}</b><span>moyenne</span></div><div><b>${stations.length}</b><span>station${stations.length>1?'s':''}</span></div>`;
+  list.innerHTML=`<div class="okline">${OKS}<span>${stations.length} station${stations.length>1?'s':''} avec du ${esc(name)} en vente, aucune rupture signalée</span></div>`+arr.map((s,i)=>stationHTML(s,i,min,max)).join('')+outHTML();
+  $('#summary').innerHTML=`<div><b>${eur(min)}</b><span>moins cher</span></div><div><b>${eur(avg)}</b><span>moyenne</span></div><div><b>${stations.length}</b><span>dispo</span></div>`+(ruptures.length?`<div class="outsum"><b>${ruptures.length}</b><span>en rupture</span></div>`:'');
+}
+const OKS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>';
+const XS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>';
+function depuis(iso){const a=age(iso);return a?a.replace('il y a','depuis'):''}
+function outHTML(){
+  if(!ruptures.length)return'';
+  if(S.hideOut)return`<div class="outhint">${ruptures.length} station${ruptures.length>1?'s':''} en rupture de ${esc(FUELS[S.fuel])} masquée${ruptures.length>1?'s':''}. Décoche « Seulement les stations où il en reste » pour les voir.</div>`;
+  return`<h2 class="outh">${XS}En rupture de ${esc(FUELS[S.fuel])} : n'y va pas</h2>`+ruptures.map((s,i)=>`<div class="st outst" style="--d:${Math.min(i,10)*45}ms"><div class="adr">${esc(s.adr)}</div><div class="meta">${esc(s.cp)} ${esc(s.ville)} · ${km(s.d)}</div><span class="outbadge">${XS}Plus de ${esc(FUELS[S.fuel])} ${depuis(s.debut)}</span></div>`).join('');
 }
 function drawFavs(){
   const c=$('#favCard');c.hidden=!S.favs.length;if(!S.favs.length)return;
   const byId=new Map(favData.map(f=>[String(f.id),f]));
   const ps=stations.map(s=>s.prix),min=ps.length?Math.min(...ps):0,max=ps.length?Math.max(...ps):0;
-  $('#favs').innerHTML=S.favs.map((f,i)=>{const s=byId.get(String(f.id));if(!s||!s.prix)return`<div class="st" style="--d:${i*45}ms"><div class="adr">${esc(f.label)}</div><div class="meta">Pas de ${esc(FUELS[S.fuel])} ici, ou prix indisponible.</div></div>`;return stationHTML(s,i,Math.min(min||s.prix,s.prix),Math.max(max||s.prix,s.prix))}).join('');
+  $('#favs').innerHTML=S.favs.map((f,i)=>{const s=byId.get(String(f.id));if(!s||!s.prix)return`<div class="st${s&&s.out?' outst':''}" style="--d:${i*45}ms"><div class="adr">${esc(f.label)}</div>${s&&s.out?`<span class="outbadge">${XS}Plus de ${esc(FUELS[S.fuel])} ${depuis(s.debut)}</span>`:`<div class="meta">Pas de ${esc(FUELS[S.fuel])} ici, ou prix indisponible.</div>`}</div>`;return stationHTML(s,i,Math.min(min||s.prix,s.prix),Math.max(max||s.prix,s.prix))}).join('');
 }
 const CHK='<svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 function dd(id,cur,opts,sel,attr){return`<button class="ddbtn" data-dd="${id}" aria-expanded="${openDD===id}"><span class="ddcur">${cur}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddmenu">${opts.map(([k,l],i)=>`<button class="ddopt${String(k)===String(sel)?' on':''}" ${attr}="${k}" style="--d:${i*35}ms">${l}${String(k)===String(sel)?CHK:''}</button>`).join('')}</div>`}
@@ -468,6 +498,7 @@ function drawSettings(){
   $('#ddFuel').innerHTML=dd('fuel',`<span class="dot" style="--c:${FCOL[S.fuel]}"></span>${esc(FUELS[S.fuel])}`,Object.entries(FUELS).map(([k,l])=>[k,`<span class="dot" style="--c:${FCOL[k]}"></span>${esc(l)}`]),S.fuel,'data-fuel');
   $('#ddRad').innerHTML=dd('rad',`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>${S.radius} km`,RADS.map(r=>[r,`<b class="kmv">${r}</b> km`]),S.radius,'data-rad');
   if(openDD)requestAnimationFrame(()=>{const w=$(openDD==='fuel'?'#ddFuel':'#ddRad');if(w){w.querySelector('.ddbtn').classList.add('open');w.querySelector('.ddmenu').classList.add('open')}});
+  $('#hideOut').checked=!!S.hideOut;$('#hideLab').textContent='Seulement les stations où il reste du '+FUELS[S.fuel];
   $('#sortChips').innerHTML=chip([['prix','Prix'],['dist','Distance']],S.sort,'data-sort');
 }
 function animate(){
@@ -488,7 +519,8 @@ async function refresh(onlyFuel){
   try{
     pos=await getPos();head();
     if(!pos)return;
-    const [a,b,c]=await Promise.allSettled([fetchStations(pos),fetchFavs(pos),onlyFuel&&meteo?Promise.resolve(meteo):fetchMeteo(pos)]);
+    const [a,b,c,d]=await Promise.allSettled([fetchStations(pos),fetchFavs(pos),onlyFuel&&meteo?Promise.resolve(meteo):fetchMeteo(pos),fetchRuptures(pos)]);
+    if(d.status==='fulfilled'){ruptures=d.value;setJ('mm_rupt',ruptures)}else ruptures=[];
     if(a.status==='fulfilled'){stations=a.value;setJ('mm_stations',stations)}else{stations=[];err=true}
     if(b.status==='fulfilled'){favData=b.value;setJ('mm_favs',favData)}
     if(c.status==='fulfilled'&&c.value){meteo=c.value;setJ('mm_meteo',meteo)}
@@ -535,6 +567,8 @@ $('#sCity').addEventListener('input',e=>{
   if(q.length<3){$('#cityRes').innerHTML='';return}
   cityT=setTimeout(async()=>{const r=await searchCity(q);cityList=r||[];$('#cityRes').innerHTML=r===null?'<div class="err">Recherche impossible pour le moment.</div>':cityList.length?cityList.map((c,i)=>`<button data-city="${i}">${esc(c.label)} <span class="mute">${esc(c.cp)}</span></button>`).join(''):'<div class="mute">Aucune ville trouvée.</div>'},350);
 });
+$('#hideOut').addEventListener('change',e=>{S.hideOut=e.target.checked;saveS();drawAll()});
+setInterval(()=>{if(document.visibilityState==='visible'&&!busy)refresh()},10*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){head();setScene();if(Date.now()-lastAt>10*60000)refresh()}});
 
 buildSky();
