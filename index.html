@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon matin</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon matin">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0b4f6c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#0f1c24;--mute:#5b6b76;--line:#dde4e9;--brand:#0b4f6c;--brand2:#e3f1f7;--acc:#ffb703;--good:#127a43;--goodbg:#e2f5ea;--warn:#8a5300;--warnbg:#fff1cc;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#0a141b;--card:#13212b;--ink:#e8eef2;--mute:#93a4b0;--line:#22343f;--brand:#5fb4d9;--brand2:#14303d;--good:#4cd389;--goodbg:#10301f;--warn:#ffc861;--warnbg:#3a2a07;--bad:#ff8a80}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto;padding:12px 16px 24px}
+h1{font-size:30px;line-height:1.1;margin:8px 0 2px;letter-spacing:-.02em}
+h2{font-size:19px;margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:15px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.mute{color:var(--mute);font-size:14px}
+button,select,input{font:inherit;color:inherit}
+.btn{border:0;background:var(--brand);color:#fff;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:600}
+.btn.ghost{background:var(--brand2);color:var(--brand)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){.btn,.chip.on{color:#06202c}}
+.alert{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);color:var(--warn);border-radius:14px;padding:12px 14px;margin:8px 0;font-weight:600;font-size:15px}
+.ok{background:var(--goodbg);color:var(--good)}
+.load{color:var(--mute);padding:8px 0}
+.err{color:var(--bad);font-size:15px}
+a{color:var(--brand)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.wx svg{width:84px;height:84px}
+.temp{font-size:52px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.hours{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:4px;scrollbar-width:none}
+.h{flex:none;width:58px;text-align:center;background:var(--bg);border-radius:12px;padding:8px 4px;font-size:14px}
+.h svg{width:30px;height:30px;display:block;margin:2px auto}
+.h b{display:block;font-size:16px}
+.days{display:grid;gap:2px;margin-top:12px}
+.day{display:grid;grid-template-columns:5.5em 32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.day svg{width:28px;height:28px}
+.day .t{white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<main>
+<section id="v-accueil">
+  <div class="sub" id="date"></div>
+  <h1 id="hello">Bonjour</h1>
+  <div class="sub" id="where"></div>
+  <div id="alerts"></div>
+  <div class="card" id="meteo"><div class="load">Chargement de la météo…</div></div>
+
+<style>
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.st:first-of-type{border-top:0}
+.pr{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pr small{font-size:14px;font-weight:600}
+.best .pr{color:var(--good)}
+.tag{display:inline-block;background:var(--goodbg);color:var(--good);font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.adr{font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:14px}
+.diff{color:var(--mute);font-size:14px;text-align:right;white-space:nowrap}
+.acts{grid-column:1/-1;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.acts a,.acts button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 12px;border-radius:10px;background:var(--brand2);color:var(--brand);text-decoration:none;font-size:14px;font-weight:600;border:0}
+.acts .fav.on{background:var(--acc);color:#3a2700}
+.save{background:var(--goodbg);color:var(--good);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:6px}
+</style>
+  <div class="card">
+    <div class="row"><h2 class="sp" id="fuelTitle">Carburant le moins cher</h2></div>
+    <div id="topFuel"><div class="load">Recherche des stations…</div></div>
+    <button class="btn ghost" style="width:100%;margin-top:10px" data-go="carburant">Voir toutes les stations</button>
+  </div>
+  <div class="card" id="favCard" hidden>
+    <h2>Mes stations favorites</h2>
+    <div id="favs"></div>
+  </div>
+  <div class="card">
+    <div class="row"><div class="sp mute" id="maj">—</div><button class="btn" id="refresh">Actualiser</button></div>
+  </div>
+</section>
+
+<section id="v-carburant" hidden>
+  <h1>Carburant malin</h1>
+  <div class="sub" id="where2"></div>
+  <div class="card">
+    <div class="mute" style="margin-bottom:6px">Carburant</div>
+    <div class="chips" id="fuelChips"></div>
+    <div class="mute" style="margin:12px 0 6px">Autour de moi</div>
+    <div class="chips" id="radChips"></div>
+    <div class="mute" style="margin:12px 0 6px">Trier par</div>
+    <div class="chips" id="sortChips"></div>
+  </div>
+  <div class="card"><div id="list"><div class="load">Recherche des stations…</div></div></div>
+</section>
+
+<style>
+.field{display:block;margin:12px 0}
+.field span{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
+.field select,.field input{width:100%;min-height:46px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
+.sw{display:flex;align-items:center;gap:12px;min-height:46px}
+.sw input{width:24px;height:24px;accent-color:var(--brand)}
+.res button{display:block;width:100%;text-align:left;border:0;background:var(--bg);border-radius:10px;padding:12px;margin-top:6px;min-height:44px}
+.fl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.fl:first-child{border-top:0}
+.x{border:0;background:var(--brand2);color:var(--brand);border-radius:10px;min-height:40px;padding:6px 12px;font-weight:600}
+</style>
+<section id="v-reglages" hidden>
+  <h1>Réglages</h1>
+  <div class="card">
+    <label class="field"><span>Mon carburant</span><select id="sFuel"></select></label>
+    <label class="field"><span>Rayon de recherche</span><select id="sRad"></select></label>
+    <label class="field"><span>Taille du réservoir (litres), pour calculer l'économie sur un plein</span><input id="sTank" type="number" inputmode="numeric" min="10" max="200"></label>
+  </div>
+  <div class="card">
+    <h2>Ma position</h2>
+    <label class="sw"><input type="checkbox" id="sGps"><span>Utiliser la position GPS de l'iPhone</span></label>
+    <label class="field"><span>Ville de référence (utilisée si le GPS est coupé)</span><input id="sCity" type="search" placeholder="Ex. : Metz" autocomplete="off"></label>
+    <div class="mute" id="homeNow"></div>
+    <div class="res" id="cityRes"></div>
+  </div>
+  <div class="card">
+    <h2>Stations favorites</h2>
+    <div id="favEdit"></div>
+  </div>
+  <div class="card mute">
+    Prix : données officielles de l'État (prix-carburants.gouv.fr), mises à jour toutes les 10 minutes environ. Météo : Open-Meteo. Gratuit, sans compte, sans publicité. Tes réglages restent uniquement sur ton iPhone.
+  </div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:8px 0 6px;min-height:58px;color:var(--mute);font-size:12px;font-weight:600}
+nav svg{display:block;margin:0 auto 2px;width:26px;height:26px}
+nav button.on{color:var(--brand)}
+</style>
+<nav>
+  <button data-go="accueil" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="4"/><path d="M12 3v3M4.2 7.2l2 2M19.8 7.2l-2 2M2 17h20M6 21h12"/></svg>Mon matin</button>
+  <button data-go="carburant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 7h5v4H7zM15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Carburant</button>
+  <button data-go="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FUELS={gazole:'Gazole',e10:'SP95-E10',sp95:'SP95',sp98:'SP98',e85:'E85',gplc:'GPL'};
+const RADS=[5,10,20,30];
+const DS='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records';
+const DEF={fuel:'gazole',radius:10,tank:70,gps:true,home:null,favs:[],sort:'prix'};
+
+function getJ(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function setJ(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let S={...DEF,...(getJ('mm_reglages')||{})};
+if(!Array.isArray(S.favs))S.favs=[];
+const saveS=()=>setJ('mm_reglages',S);
+
+let pos=null,stations=getJ('mm_stations')||[],favData=getJ('mm_favs')||[],meteo=getJ('mm_meteo'),lastAt=getJ('mm_last')||0,busy=false;
+
+/* ---------- outils ---------- */
+const eur=n=>n.toFixed(3).replace('.',',')+' €';
+const eur2=n=>n.toFixed(2).replace('.',',')+' €';
+const km=d=>d==null?'':(d<1?Math.round(d*1000)+' m':d.toFixed(d<10?1:0).replace('.',',')+' km');
+const PETITS=new Set(['de','du','des','la','le','les','et','d','l','sur','en','aux','au']);
+function titre(s){return String(s||'').toLowerCase().replace(/[a-zàâäéèêëîïôöùûüç]+/g,(w,i)=>i>0&&PETITS.has(w)?w:w[0].toUpperCase()+w.slice(1))}
+function dist(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function age(iso){if(!iso)return '';const t=new Date(iso).getTime();if(!isFinite(t))return '';const m=(Date.now()-t)/60000;if(m<60)return 'il y a '+Math.max(1,Math.round(m))+' min';const h=m/60;if(h<24)return 'il y a '+Math.round(h)+' h';const d=Math.round(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')}
+const old=iso=>iso&&(Date.now()-new Date(iso).getTime())>3*864e5;
+
+/* ---------- position ---------- */
+function gps(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('no'));navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude,label:'Autour de ma position'}),rej,{enableHighAccuracy:false,timeout:10000,maximumAge:600000})})}
+async function getPos(){if(S.gps){try{return await gps()}catch(e){}}return S.home?{...S.home,label:'Autour de '+S.home.label}:null}
+
+/* ---------- carburant ---------- */
+function norm(x,f,p){
+  const g=x.geom||{};let lat=+(g.lat??NaN),lon=+(g.lon??NaN);
+  if(!isFinite(lat)){lat=+x.latitude/100000;lon=+x.longitude/100000}
+  let prix=+x[f+'_prix'];if(!prix||!isFinite(lat))return null;if(prix>10)prix/=1000;
+  return{id:x.id,adr:titre(x.adresse),ville:titre(x.ville),cp:x.cp||'',lat,lon,prix,maj:x[f+'_maj'],d:p?dist(p,{lat,lon}):null}
+}
+async function fetchStations(p){
+  const f=S.fuel;
+  const where=`within_distance(geom, geom'POINT(${p.lon.toFixed(5)} ${p.lat.toFixed(5)})', ${S.radius}km) and ${f}_prix > 0`;
+  const r=await fetch(DS+'?'+new URLSearchParams({where,order_by:f+'_prix asc',limit:'100'}));
+  if(!r.ok)throw new Error('prix '+r.status);
+  const j=await r.json();
+  return(j.results||[]).map(x=>norm(x,f,p)).filter(Boolean);
+}
+async function fetchFavs(p){
+  if(!S.favs.length)return[];
+  const where=S.favs.map(v=>'id='+(+v.id)).join(' or ');
+  const r=await fetch(DS+'?'+new URLSearchParams({where,limit:'50'}));
+  if(!r.ok)throw new Error('favoris '+r.status);
+  const j=await r.json();
+  return(j.results||[]).map(x=>{const n=norm(x,S.fuel,p);return n||{id:x.id,adr:titre(x.adresse),ville:titre(x.ville),prix:null}});
+}
+
+/* ---------- météo ---------- */
+async function fetchMeteo(p){
+  const q=new URLSearchParams({latitude:p.lat.toFixed(3),longitude:p.lon.toFixed(3),current:'temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day',hourly:'temperature_2m,precipitation_probability,weather_code,is_day',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max,sunrise,sunset',forecast_days:'4',timezone:'Europe/Paris'});
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?'+q);
+  if(!r.ok)throw new Error('météo '+r.status);
+  return r.json();
+}
+const WX={0:'Ciel dégagé',1:'Plutôt dégagé',2:'Éclaircies',3:'Couvert',45:'Brouillard',48:'Brouillard givrant',51:'Bruine légère',53:'Bruine',55:'Bruine forte',56:'Bruine verglaçante',57:'Bruine verglaçante',61:'Pluie faible',63:'Pluie',65:'Forte pluie',66:'Pluie verglaçante',67:'Pluie verglaçante',71:'Neige faible',73:'Neige',75:'Forte neige',77:'Grains de neige',80:'Averses',81:'Averses',82:'Fortes averses',85:'Averses de neige',86:'Averses de neige',95:'Orage',96:'Orage et grêle',99:'Orage et grêle'};
+function kind(c){if(c<=1)return'sun';if(c==2)return'part';if(c==3)return'cloud';if(c<=48)return'fog';if(c>=95)return'storm';if((c>=71&&c<=77)||c==85||c==86)return'snow';return'rain'}
+const CL='<path d="M18 40h26a9 9 0 0 0 0-18 13 13 0 0 0-25-3 10 10 0 0 0-1 21z" fill="#c9d6de" stroke="#8fa3b0" stroke-width="1.5"/>';
+function ico(c,day=1){
+  const k=kind(c);
+  const sun=day?'<circle cx="22" cy="22" r="9" fill="#ffb703"/><g stroke="#ffb703" stroke-width="3" stroke-linecap="round"><path d="M22 5v4M22 35v4M5 22h4M35 22h4M10 10l3 3M31 31l3 3M10 34l3-3M31 13l3-3"/></g>':'<path d="M28 8a14 14 0 1 0 12 20A11 11 0 0 1 28 8z" fill="#f2d16b"/>';
+  let s='';
+  if(k=='sun')s='<g transform="translate(6 8)">'+sun+'</g>';
+  else if(k=='part')s=sun+CL.replace('<path','<path transform="translate(4 6)"');
+  else if(k=='cloud')s=CL.replace('<path','<path transform="translate(2 2)"');
+  else if(k=='fog')s=CL+'<g stroke="#8fa3b0" stroke-width="3" stroke-linecap="round"><path d="M12 47h32M18 53h28"/></g>';
+  else if(k=='rain')s=CL+'<g stroke="#2f8fd8" stroke-width="3" stroke-linecap="round"><path d="M22 46l-3 7M32 46l-3 7M42 46l-3 7"/></g>';
+  else if(k=='snow')s=CL+'<g fill="#7fb8e0"><circle cx="20" cy="50" r="3"/><circle cx="31" cy="54" r="3"/><circle cx="42" cy="50" r="3"/></g>';
+  else s=CL+'<path d="M32 42l-6 9h6l-4 9 10-12h-6l4-6z" fill="#ffb703"/>';
+  return '<svg viewBox="0 0 56 60" aria-hidden="true">'+s+'</svg>';
+}
+
+/* ---------- affichage ---------- */
+function head(){
+  const d=new Date(),h=d.getHours();
+  $('#date').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
+  $('#hello').textContent=h<5?'Bonne nuit':h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
+  const w=pos?pos.label:(S.home?'Autour de '+S.home.label:'');
+  $('#where').textContent=w;$('#where2').textContent=w+(w?' · ':'')+'rayon '+S.radius+' km';
+  $('#maj').textContent=lastAt?'Mis à jour à '+new Date(lastAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Pas encore de données';
+}
+function drawMeteo(){
+  const el=$('#meteo'),al=$('#alerts');
+  if(!meteo||!meteo.current){if(!pos&&!S.home)el.innerHTML='<div class="err">Indique ta ville dans Réglages, ou autorise la localisation.</div>';return}
+  const c=meteo.current,dd=meteo.daily,hh=meteo.hourly;
+  const now=(c.time||'').slice(0,13);let i0=hh.time.findIndex(t=>t.slice(0,13)===now);if(i0<0)i0=0;
+  const hours=hh.time.slice(i0+1,i0+13).map((t,k)=>{const i=i0+1+k;return`<div class="h">${t.slice(11,13)} h${ico(hh.weather_code[i],hh.is_day[i])}<b>${Math.round(hh.temperature_2m[i])}°</b><span class="mute">${hh.precipitation_probability[i]??0} %</span></div>`}).join('');
+  const days=dd.time.map((t,i)=>{const lab=i==0?"Aujourd'hui":i==1?'Demain':new Date(t+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,x=>x.toUpperCase());return`<div class="day"><span>${lab}</span>${ico(dd.weather_code[i])}<span class="mute">${esc(WX[dd.weather_code[i]]||'')} · pluie ${dd.precipitation_probability_max[i]??0}&nbsp;%</span><span class="t">${Math.round(dd.temperature_2m_min[i])}° / <b>${Math.round(dd.temperature_2m_max[i])}°</b></span></div>`}).join('');
+  const sr=(dd.sunrise[0]||'').slice(11,16).replace(':',' h '),ss=(dd.sunset[0]||'').slice(11,16).replace(':',' h ');
+  el.innerHTML=`<div class="wx">${ico(c.weather_code,c.is_day)}<div><div class="temp">${Math.round(c.temperature_2m)}°</div><div><b>${esc(WX[c.weather_code]||'')}</b></div><div class="mute">Ressenti ${Math.round(c.apparent_temperature)}° · vent ${Math.round(c.wind_speed_10m)} km/h</div></div></div><div class="mute" style="margin-top:8px">Lever ${sr} · coucher ${ss}</div><div class="hours">${hours}</div><div class="days">${days}</div>`;
+  // alertes route
+  const A=[],codes=hh.weather_code.slice(i0,i0+18),tmin=Math.min(dd.temperature_2m_min[0],dd.temperature_2m_min[1]??99);
+  if(codes.some(x=>[56,57,66,67].includes(x)))A.push('Pluie ou bruine verglaçante annoncée : routes très glissantes.');
+  else if(tmin<=1||c.temperature_2m<=2)A.push('Risque de verglas ('+Math.round(tmin)+'° au plus bas) : prudence sur la route et pense à gratter le pare-brise.');
+  if(codes.some(x=>(x>=71&&x<=77)||x==85||x==86))A.push('Neige annoncée dans les prochaines heures.');
+  if((dd.wind_gusts_10m_max[0]||0)>=70)A.push('Rafales de vent jusqu\'à '+Math.round(dd.wind_gusts_10m_max[0])+' km/h aujourd\'hui.');
+  if(codes.slice(0,4).some(x=>x==45||x==48))A.push('Brouillard : allume tes feux de croisement.');
+  if(codes.some(x=>x>=95))A.push('Orages possibles.');
+  al.innerHTML=(A.length?A.map(a=>`<div class="alert">⚠︎ <span>${esc(a)}</span></div>`).join(''):'<div class="alert ok">Pas de piège météo sur la route d\'ici demain.</div>')+'<div class="mute" style="margin:4px 2px">Alertes officielles : <a href="https://vigilance.meteofrance.fr/fr" target="_blank" rel="noopener">Vigilance Météo-France</a></div>';
+}
+function stationHTML(s,best,min,isFav){
+  const nav=`https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`,wz=`https://waze.com/ul?ll=${s.lat},${s.lon}&navigate=yes`;
+  const d=s.prix-min;
+  return`<div class="st${best?' best':''}"><div><div class="adr">${esc(s.adr)}${best?'<span class="tag">Le moins cher</span>':''}</div><div class="meta">${esc(s.cp)} ${esc(s.ville)}${s.d!=null?' · '+km(s.d):''}</div><div class="meta"${old(s.maj)?' style="color:var(--bad)"':''}>Prix ${age(s.maj)}${old(s.maj)?' (ancien)':''}</div></div><div><div class="pr">${eur(s.prix).replace(' €','<small> €</small>')}</div><div class="diff">${best?'':'+'+(d*100).toFixed(1).replace('.',',')+' cts'}</div></div><div class="acts"><a href="${nav}" target="_blank" rel="noopener">Plans</a><a href="${wz}" target="_blank" rel="noopener">Waze</a><button class="fav${isFav?' on':''}" data-fav="${esc(s.id)}" data-lab="${esc(s.adr+', '+s.ville)}">${isFav?'★ Favori':'☆ Favori'}</button></div></div>`;
+}
+const isFav=id=>S.favs.some(f=>String(f.id)===String(id));
+function drawFuel(){
+  const name=FUELS[S.fuel];
+  $('#fuelTitle').textContent=name+' le moins cher';
+  const top=$('#topFuel'),list=$('#list');
+  if(!stations.length){const m=(!pos&&!S.home)?'<div class="err">Indique ta ville dans Réglages, ou autorise la localisation.</div>':busy?'<div class="load">Recherche des stations…</div>':'<div class="mute">Aucune station trouvée pour le '+esc(name)+' dans un rayon de '+S.radius+' km. Augmente le rayon dans l\'onglet Carburant.</div>';top.innerHTML=m;list.innerHTML=m;return}
+  const min=Math.min(...stations.map(s=>s.prix)),avg=stations.reduce((a,s)=>a+s.prix,0)/stations.length;
+  const gain=(avg-min)*S.tank;
+  top.innerHTML=stations.slice(0,3).map((s,i)=>stationHTML(s,i==0,min,isFav(s.id))).join('')+(gain>=0.5?`<div class="save">Sur un plein de ${S.tank} L, tu économises environ <b>${eur2(gain)}</b> par rapport au prix moyen autour de toi.</div>`:'');
+  const arr=[...stations].sort((a,b)=>S.sort==='dist'?(a.d??0)-(b.d??0):a.prix-b.prix);
+  list.innerHTML=`<div class="mute" style="margin-bottom:4px">${stations.length} station${stations.length>1?'s':''} · de ${eur(min)} à ${eur(Math.max(...stations.map(s=>s.prix)))}</div>`+arr.map(s=>stationHTML(s,s.prix===min,min,isFav(s.id))).join('');
+}
+function drawFavs(){
+  const c=$('#favCard');c.hidden=!S.favs.length;if(!S.favs.length)return;
+  const byId=new Map(favData.map(f=>[String(f.id),f]));
+  $('#favs').innerHTML=S.favs.map(f=>{const s=byId.get(String(f.id));return`<div class="st"><div><div class="adr">${esc(f.label)}</div><div class="meta">${s&&s.prix?(s.d!=null?km(s.d)+' · ':'')+'prix '+age(s.maj):'Pas de '+esc(FUELS[S.fuel])+' ici'}</div></div><div class="pr">${s&&s.prix?eur(s.prix).replace(' €','<small> €</small>'):'—'}</div></div>`}).join('');
+}
+function drawSettings(){
+  const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`).join('');
+  $('#sFuel').innerHTML=opt(FUELS,S.fuel);
+  $('#sRad').innerHTML=opt(Object.fromEntries(RADS.map(r=>[r,r+' km'])),S.radius);
+  $('#sTank').value=S.tank;$('#sGps').checked=!!S.gps;
+  $('#homeNow').textContent=S.home?'Ville enregistrée : '+S.home.label:'Aucune ville enregistrée.';
+  $('#favEdit').innerHTML=S.favs.length?S.favs.map((f,i)=>`<div class="fl"><span class="sp">${esc(f.label)}</span><button class="x" data-del="${i}">Retirer</button></div>`).join(''):'<div class="mute">Touche « ☆ Favori » sous une station pour l\'ajouter ici.</div>';
+  const chip=(arr,cur,attr)=>arr.map(([k,l])=>`<button class="chip${String(k)===String(cur)?' on':''}" ${attr}="${k}">${esc(l)}</button>`).join('');
+  $('#fuelChips').innerHTML=chip(Object.entries(FUELS),S.fuel,'data-fuel');
+  $('#radChips').innerHTML=chip(RADS.map(r=>[r,r+' km']),S.radius,'data-rad');
+  $('#sortChips').innerHTML=chip([['prix','Prix'],['dist','Distance']],S.sort,'data-sort');
+}
+function drawAll(){head();drawMeteo();drawFuel();drawFavs();drawSettings()}
+
+/* ---------- actualisation ---------- */
+async function refresh(onlyFuel){
+  if(busy)return;busy=true;$('#refresh').textContent='…';
+  try{
+    pos=await getPos();head();
+    if(!pos){drawAll();return}
+    const jobs=[fetchStations(pos),fetchFavs(pos),onlyFuel?Promise.resolve(meteo):fetchMeteo(pos)];
+    const [a,b,c]=await Promise.allSettled(jobs);
+    if(a.status==='fulfilled'){stations=a.value;setJ('mm_stations',stations)}else{stations=[];$('#topFuel').innerHTML='<div class="err">Prix indisponibles pour le moment. Réessaie dans un instant.</div>'}
+    if(b.status==='fulfilled'){favData=b.value;setJ('mm_favs',favData)}
+    if(c.status==='fulfilled'&&c.value){meteo=c.value;setJ('mm_meteo',meteo)}
+    lastAt=Date.now();setJ('mm_last',lastAt);
+  }finally{busy=false;$('#refresh').textContent='Actualiser';drawAll()}
+}
+
+/* ---------- événements ---------- */
+function go(v){for(const s of ['accueil','carburant','reglages'])$('#v-'+s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.id==='refresh'){refresh();return}
+  if(t.dataset.fuel){S.fuel=t.dataset.fuel;saveS();stations=[];drawAll();refresh(true);return}
+  if(t.dataset.rad){S.radius=+t.dataset.rad;saveS();stations=[];drawAll();refresh(true);return}
+  if(t.dataset.sort){S.sort=t.dataset.sort;saveS();drawAll();return}
+  if(t.dataset.fav){const id=t.dataset.fav;if(isFav(id))S.favs=S.favs.filter(f=>String(f.id)!==String(id));else S.favs.push({id,label:t.dataset.lab});saveS();drawAll();refresh(true);return}
+  if(t.dataset.del){S.favs.splice(+t.dataset.del,1);saveS();drawAll();return}
+  if(t.dataset.city){const c=cityList[+t.dataset.city];S.home=c;saveS();$('#cityRes').innerHTML='';$('#sCity').value='';drawAll();refresh();return}
+});
+$('#sFuel').addEventListener('change',e=>{S.fuel=e.target.value;saveS();stations=[];drawAll();refresh(true)});
+$('#sRad').addEventListener('change',e=>{S.radius=+e.target.value;saveS();stations=[];drawAll();refresh(true)});
+$('#sTank').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=10&&v<=200){S.tank=v;saveS()}drawAll()});
+$('#sGps').addEventListener('change',e=>{S.gps=e.target.checked;saveS();refresh()});
+let cityList=[],cityT;
+async function searchCity(q){
+  const urls=['https://data.geopf.fr/geocodage/search?'+new URLSearchParams({q,type:'municipality',limit:'5'}),'https://api-adresse.data.gouv.fr/search/?'+new URLSearchParams({q,type:'municipality',limit:'5'})];
+  for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();return(j.features||[]).map(f=>({lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],label:f.properties.city||f.properties.label,cp:f.properties.postcode||''}))}catch(e){}}
+  return null;
+}
+$('#sCity').addEventListener('input',e=>{
+  clearTimeout(cityT);const q=e.target.value.trim();
+  if(q.length<3){$('#cityRes').innerHTML='';return}
+  cityT=setTimeout(async()=>{const r=await searchCity(q);cityList=r||[];$('#cityRes').innerHTML=r===null?'<div class="err">Recherche impossible pour le moment.</div>':cityList.length?cityList.map((c,i)=>`<button data-city="${i}">${esc(c.label)} <span class="mute">${esc(c.cp)}</span></button>`).join(''):'<div class="mute">Aucune ville trouvée.</div>'},350);
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastAt>10*60000)refresh()});
+
+drawAll();
+refresh();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
