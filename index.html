@@ -184,7 +184,7 @@ h2 svg{width:22px;height:22px}
 </section>
 
 <style>
-.band{position:relative;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 22px 30px;border-radius:0 0 34px 34px;background:linear-gradient(140deg,#2d0b3f,#8e1f5e 55%,#e8553a)}
+.band{position:relative;z-index:5;color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 22px 30px;border-radius:0 0 34px 34px;background:linear-gradient(140deg,#2d0b3f,#8e1f5e 55%,#e8553a)}
 .band h1{font-size:36px;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.1}
 .band .sub{opacity:.85;font-size:15px;margin-top:2px}
 .road{position:absolute;left:0;right:0;bottom:10px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 26px,transparent 26px 52px);background-size:52px 4px;animation:road 1.2s linear infinite;opacity:.6}
@@ -195,6 +195,24 @@ h2 svg{width:22px;height:22px}
 .chip{flex:none;display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:0 15px;min-height:42px;font-size:15px;font-weight:600;transition:all .25s}
 .chip .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .chip.on{background:#fff;color:#5a1240;border-color:#fff;transform:scale(1.04);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.dd{position:relative;z-index:3}
+#ddRad{z-index:2}
+.ddbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 18px;border:1.5px solid rgba(255,255,255,.35);border-radius:20px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:18px;font-weight:700;text-align:left;transition:background .25s,transform .15s}
+.ddbtn:active{transform:scale(.98)}
+.ddbtn.open{background:#fff;color:#5a1240;border-color:#fff}
+.ddcur{flex:1;display:flex;align-items:center;gap:10px}
+.ddcur .dot,.ddopt .dot{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.ic{width:20px;height:20px}
+.chev{width:22px;height:22px;transition:transform .35s cubic-bezier(.3,1.4,.4,1)}
+.ddbtn.open .chev{transform:rotate(180deg)}
+.ddmenu{position:absolute;left:0;right:0;top:calc(100% + 8px);padding:8px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 40px rgba(40,8,30,.35);transform-origin:top center;opacity:0;transform:scale(.9) translateY(-8px);pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.3,1.4,.4,1)}
+.ddmenu.open{opacity:1;transform:none;pointer-events:auto}
+.ddopt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:0;border-radius:14px;background:none;font-size:17px;font-weight:600;text-align:left}
+.ddmenu.open .ddopt{animation:up .35s both;animation-delay:var(--d)}
+.ddopt.on{background:var(--soft);color:var(--brand)}
+.ddopt .dot{box-shadow:none}
+.chk{width:22px;height:22px;margin-left:auto}
+.kmv{font-family:"Chakra Petch",monospace;font-size:20px;min-width:1.6em}
 .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
 .summary div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}
 .summary b{display:block;font-family:"Chakra Petch",monospace;font-size:20px;white-space:nowrap}
@@ -204,8 +222,8 @@ h2 svg{width:22px;height:22px}
 <header class="band">
   <h1>Carburant malin</h1>
   <div class="sub" id="where2"></div>
-  <div class="lab">Carburant</div><div class="chips" id="fuelChips"></div>
-  <div class="lab">Rayon</div><div class="chips" id="radChips"></div>
+  <div class="lab">Carburant</div><div class="dd" id="ddFuel"></div>
+  <div class="lab">Distance autour de moi</div><div class="dd" id="ddRad"></div>
   <div class="lab">Trier par</div><div class="chips" id="sortChips"></div>
   <div class="summary" id="summary"></div>
   <div class="road"></div>
@@ -271,18 +289,20 @@ nav button.on svg{transform:translateY(-1px) scale(1.08)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FUELS={gazole:'Gazole',e10:'SP95-E10',sp95:'SP95',sp98:'SP98',e85:'E85',gplc:'GPL'};
+const FUELS={gazole:'Gazole',e10:'Sans plomb 95-E10',sp95:'Sans plomb 95',sp98:'Sans plomb 98',e85:'Superéthanol E85',gplc:'GPL'};
+const SHORT={gazole:'Gazole',e10:'SP95-E10',sp95:'SP95',sp98:'SP98',e85:'E85',gplc:'GPL'};
 const FCOL={gazole:'#f2c200',e10:'#3cc35f',sp95:'#22a75e',sp98:'#12804a',e85:'#3b8bf0',gplc:'#a06cf5'};
-const RADS=[5,10,20,30];
+const RADS=[5,10,15,20];
 const DS='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records';
 const DEF={fuel:'gazole',radius:10,tank:70,gps:true,home:null,favs:[],sort:'prix'};
 
 function getJ(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function setJ(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let S={...DEF,...(getJ('mm_reglages')||{})};
+if(!RADS.includes(+S.radius))S.radius=S.radius>20?20:10;
 if(!Array.isArray(S.favs))S.favs=[];
 const saveS=()=>setJ('mm_reglages',S);
-let pos=null,stations=getJ('mm_stations')||[],favData=getJ('mm_favs')||[],meteo=getJ('mm_meteo'),lastAt=getJ('mm_last')||0,busy=false,popId=null,view='accueil';
+let openDD=null,pos=null,stations=getJ('mm_stations')||[],favData=getJ('mm_favs')||[],meteo=getJ('mm_meteo'),lastAt=getJ('mm_last')||0,busy=false,popId=null,view='accueil';
 
 /* ---------- outils ---------- */
 const eur=n=>n.toFixed(3).replace('.',',');
@@ -417,12 +437,12 @@ const FAIL='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="curr
 function drawFuel(err){
   const name=FUELS[S.fuel],pump=$('#pump'),list=$('#list'),others=$('#others');
   if(!stations.length){
-    const m=err?'Prix indisponibles pour le moment. Réessaie dans un instant.':(!pos&&!S.home&&!busy)?'Indique ta ville dans Réglages, ou autorise la localisation.':busy?'Recherche des stations…':'Aucune station trouvée pour le '+esc(name)+' dans un rayon de '+S.radius+' km. Augmente le rayon dans Carburant.';
-    pump.innerHTML=`<div class="pump"><div class="ptitle"><span class="fbadge">${esc(name)}</span>Le moins cher autour de toi</div><div class="screen"><div class="digits">-,---<small>€</small></div></div><div class="smeta">${m}</div></div>`;
+    const m=err?'Prix indisponibles pour le moment. Réessaie dans un instant.':(!pos&&!S.home&&!busy)?'Indique ta ville dans Réglages, ou autorise la localisation.':busy?'Recherche des stations…':'Aucune station trouvée pour le '+esc(name)+' dans un rayon de '+S.radius+' km. Choisis une plus grande distance dans Carburant.';
+    pump.innerHTML=`<div class="pump"><div class="ptitle"><span class="fbadge">${esc(SHORT[S.fuel])}</span>Le moins cher autour de toi</div><div class="screen"><div class="digits">-,---<small>€</small></div></div><div class="smeta">${m}</div></div>`;
     list.innerHTML=FAIL+m+'</div>';others.hidden=true;$('#summary').innerHTML='';return}
   const prices=stations.map(s=>s.prix),min=Math.min(...prices),max=Math.max(...prices),avg=prices.reduce((a,b)=>a+b,0)/prices.length;
   const b=stations[0],L=links(b),gain=(avg-min)*S.tank;
-  pump.innerHTML=`<div class="pump"><div class="ptitle"><span class="fbadge">${esc(name)}</span>Le moins cher autour de toi</div><div class="screen"><div class="digits"><span class="num" data-v="${b.prix}">${eur(b.prix)}</span><small>€/L</small></div></div><div class="sname">${esc(b.adr)}</div><div class="smeta">${esc(b.cp)} ${esc(b.ville)}${b.d!=null?' · '+km(b.d):''} · prix ${age(b.maj)}</div><div class="go"><a class="main" href="${L.plans}" target="_blank" rel="noopener">${PIN}Y aller</a><a href="${L.waze}" target="_blank" rel="noopener">Waze</a></div>${gain>=0.5?`<div class="saving"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffc53d" stroke="#e09b00" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#8a5a00" font-family="Outfit,sans-serif">€</text></svg><span>Sur un plein de ${S.tank} L, tu gagnes environ <b><span class="num" data-v="${gain}" data-f="2">${eur2(gain)}</span></b> par rapport au prix moyen du coin.</span></div>`:''}</div>`;
+  pump.innerHTML=`<div class="pump"><div class="ptitle"><span class="fbadge">${esc(SHORT[S.fuel])}</span>Le moins cher autour de toi</div><div class="screen"><div class="digits"><span class="num" data-v="${b.prix}">${eur(b.prix)}</span><small>€/L</small></div></div><div class="sname">${esc(b.adr)}</div><div class="smeta">${esc(b.cp)} ${esc(b.ville)}${b.d!=null?' · '+km(b.d):''} · prix ${age(b.maj)}</div><div class="go"><a class="main" href="${L.plans}" target="_blank" rel="noopener">${PIN}Y aller</a><a href="${L.waze}" target="_blank" rel="noopener">Waze</a></div>${gain>=0.5?`<div class="saving"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffc53d" stroke="#e09b00" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#8a5a00" font-family="Outfit,sans-serif">€</text></svg><span>Sur un plein de ${S.tank} L, tu gagnes environ <b><span class="num" data-v="${gain}" data-f="2">${eur2(gain)}</span></b> par rapport au prix moyen du coin.</span></div>`:''}</div>`;
   others.hidden=stations.length<2;
   $('#top2').innerHTML=stations.slice(1,3).map((s,i)=>stationHTML(s,i,min,max)).join('');
   const arr=[...stations].sort((a,c)=>S.sort==='dist'?(a.d??0)-(c.d??0):a.prix-c.prix);
@@ -435,6 +455,8 @@ function drawFavs(){
   const ps=stations.map(s=>s.prix),min=ps.length?Math.min(...ps):0,max=ps.length?Math.max(...ps):0;
   $('#favs').innerHTML=S.favs.map((f,i)=>{const s=byId.get(String(f.id));if(!s||!s.prix)return`<div class="st" style="--d:${i*45}ms"><div class="adr">${esc(f.label)}</div><div class="meta">Pas de ${esc(FUELS[S.fuel])} ici, ou prix indisponible.</div></div>`;return stationHTML(s,i,Math.min(min||s.prix,s.prix),Math.max(max||s.prix,s.prix))}).join('');
 }
+const CHK='<svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+function dd(id,cur,opts,sel,attr){return`<button class="ddbtn" data-dd="${id}" aria-expanded="${openDD===id}"><span class="ddcur">${cur}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddmenu">${opts.map(([k,l],i)=>`<button class="ddopt${String(k)===String(sel)?' on':''}" ${attr}="${k}" style="--d:${i*35}ms">${l}${String(k)===String(sel)?CHK:''}</button>`).join('')}</div>`}
 function drawSettings(){
   const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`).join('');
   $('#sFuel').innerHTML=opt(FUELS,S.fuel);
@@ -443,8 +465,9 @@ function drawSettings(){
   $('#homeNow').innerHTML=S.home?`<span class="chosen">Ville enregistrée : ${esc(S.home.label)}</span>`:'<span class="mute">Aucune ville enregistrée.</span>';
   $('#favEdit').innerHTML=S.favs.length?S.favs.map((f,i)=>`<div class="fl"><span style="flex:1;font-weight:600">${esc(f.label)}</span><button class="x" data-del="${i}">Retirer</button></div>`).join(''):'<div class="mute">Touche « Favori » sous une station pour l\'ajouter ici.</div>';
   const chip=(arr,cur,attr,col)=>arr.map(([k,l])=>`<button class="chip${String(k)===String(cur)?' on':''}" ${attr}="${k}">${col?`<span class="dot" style="--c:${FCOL[k]}"></span>`:''}${esc(l)}</button>`).join('');
-  $('#fuelChips').innerHTML=chip(Object.entries(FUELS),S.fuel,'data-fuel',1);
-  $('#radChips').innerHTML=chip(RADS.map(r=>[r,r+' km']),S.radius,'data-rad');
+  $('#ddFuel').innerHTML=dd('fuel',`<span class="dot" style="--c:${FCOL[S.fuel]}"></span>${esc(FUELS[S.fuel])}`,Object.entries(FUELS).map(([k,l])=>[k,`<span class="dot" style="--c:${FCOL[k]}"></span>${esc(l)}`]),S.fuel,'data-fuel');
+  $('#ddRad').innerHTML=dd('rad',`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>${S.radius} km`,RADS.map(r=>[r,`<b class="kmv">${r}</b> km`]),S.radius,'data-rad');
+  if(openDD)requestAnimationFrame(()=>{const w=$(openDD==='fuel'?'#ddFuel':'#ddRad');if(w){w.querySelector('.ddbtn').classList.add('open');w.querySelector('.ddmenu').classList.add('open')}});
   $('#sortChips').innerHTML=chip([['prix','Prix'],['dist','Distance']],S.sort,'data-sort');
 }
 function animate(){
@@ -484,9 +507,12 @@ function go(v){
   document.querySelectorAll('.num[data-done]').forEach(n=>n.removeAttribute('data-done'));animate();
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;
+  const t=e.target.closest('button');if(!t){if(openDD&&!e.target.closest('.dd')){openDD=null;drawSettings()}return}
+  if(t.dataset.dd){openDD=openDD===t.dataset.dd?null:t.dataset.dd;drawSettings();return}
+  if(openDD&&!t.closest('.dd')){openDD=null;drawSettings()}
   if(t.dataset.go){go(t.dataset.go);return}
   if(t.id==='refresh'){refresh();return}
+  if(t.dataset.fuel||t.dataset.rad)openDD=null;
   if(t.dataset.fuel){S.fuel=t.dataset.fuel;saveS();stations=[];drawAll();refresh(true);return}
   if(t.dataset.rad){S.radius=+t.dataset.rad;saveS();stations=[];drawAll();refresh(true);return}
   if(t.dataset.sort){S.sort=t.dataset.sort;saveS();drawAll();return}
