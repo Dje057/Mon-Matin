@@ -263,9 +263,6 @@ h2 svg{width:22px;height:22px}
 .fl:first-child{border-top:0}
 .x{border:0;background:#fde8e8;color:#c0262b;border-radius:12px;min-height:40px;padding:6px 14px;font-weight:700}
 @media (prefers-color-scheme:dark){.x{background:#3a1416;color:#ff8a8d}}
-.wbtn{width:100%;min-height:52px;border:0;border-radius:16px;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(120deg,#8e1f5e,#e8553a);box-shadow:0 8px 20px rgba(142,31,94,.3)}
-.wbtn:active{transform:scale(.97)}
-#wcode{width:100%;height:160px;margin-top:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:12px/1.4 ui-monospace,monospace}
 .chosen{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--brand);border-radius:10px;padding:6px 10px;font-weight:600;font-size:14px}
 </style>
 <section id="v-reglages" hidden>
@@ -285,13 +282,6 @@ h2 svg{width:22px;height:22px}
     <div class="res" id="cityRes"></div>
   </div>
   <div class="card" style="--d:140ms"><h2>Stations favorites</h2><div id="favEdit"></div></div>
-  <div class="card" style="--d:170ms">
-    <h2>Widget pour l'écran d'accueil</h2>
-    <div class="mute" style="margin-bottom:12px">Météo + carburant le moins cher, directement sur ton écran d'accueil, avec l'appli gratuite Scriptable. Touche le bouton pour copier le code du widget, puis colle-le dans Scriptable.</div>
-    <button class="wbtn" id="copyW">Copier le code du widget</button>
-    <div class="mute" id="copyMsg" style="margin-top:8px"></div>
-    <textarea id="wcode" readonly hidden></textarea>
-  </div>
   <div class="card mute" style="--d:190ms">Prix : données officielles de l'État (prix-carburants.gouv.fr), mises à jour toutes les 10 minutes environ. Météo : Open-Meteo. Gratuit, sans compte, sans publicité.</div>
 </main>
 </section>
@@ -587,11 +577,6 @@ $('#sCity').addEventListener('input',e=>{
   if(q.length<3){$('#cityRes').innerHTML='';return}
   cityT=setTimeout(async()=>{const r=await searchCity(q);cityList=r||[];$('#cityRes').innerHTML=r===null?'<div class="err">Recherche impossible pour le moment.</div>':cityList.length?cityList.map((c,i)=>`<button data-city="${i}">${esc(c.label)} <span class="mute">${esc(c.cp)}</span></button>`).join(''):'<div class="mute">Aucune ville trouvée.</div>'},350);
 });
-let wcode='';fetch('widget.js',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{wcode=t;$('#wcode').value=t}).catch(()=>{});
-$('#copyW').addEventListener('click',()=>{const m=$('#copyMsg');if(!wcode){m.textContent='Code pas encore chargé, réessaie dans un instant (il faut être connecté).';return}
-  const ok=()=>{m.textContent='Code copié ! Ouvre Scriptable, touche + puis colle.';m.style.color='var(--good)'};
-  const fb=()=>{const t=$('#wcode');t.hidden=false;t.focus();t.select();t.setSelectionRange(0,t.value.length);let d=false;try{d=document.execCommand('copy')}catch(e){}if(d)ok();else m.textContent='Copie automatique impossible : appuie longuement dans le cadre, puis « Tout sélectionner » et « Copier ».'};
-  try{navigator.clipboard.writeText(wcode).then(ok,fb)}catch(e){fb()}});
 $('#hideOut').addEventListener('change',e=>{S.hideOut=e.target.checked;saveS();drawAll()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!busy)refresh()},10*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){head();setScene();if(Date.now()-lastAt>10*60000)refresh()}});
