@@ -91,6 +91,21 @@ const json = (route, corps, statut = 200) => route.fulfill({ status: statut, con
     assert.ok(!/ROUGE :/.test(t), 'pas d\'alerte rouge un jour blanc');
   });
 
+  await etape('mes raccourcis : 3 boutons qui lancent l\'appli Raccourcis, noms modifiables', async () => {
+    const liens = await page.$$eval('#raccs a', a => a.map(x => x.getAttribute('href')));
+    assert.deepStrictEqual(liens, ['Données cellulaires ZEZ', 'Parking', 'QR CODE Wifi'].map(n => 'shortcuts://run-shortcut?name=' + encodeURIComponent(n)));
+    await page.click('nav [data-go="reglages"]');
+    await page.fill('#r1', 'Mon parking');
+    await page.press('#r1', 'Tab');
+    await page.click('nav [data-go="accueil"]');
+    assert.match(await page.getAttribute('#raccs a:nth-child(2)', 'href'), /name=Mon%20parking$/);
+    await page.click('nav [data-go="reglages"]');
+    await page.fill('#r1', '');
+    await page.press('#r1', 'Tab');
+    await page.click('nav [data-go="accueil"]');
+    assert.match(await page.getAttribute('#raccs a:nth-child(2)', 'href'), /name=Parking$/);
+  });
+
   await etape('carburant (accueil) : la moins chère en premier, la station en rupture n\'est pas proposée', async () => {
     assert.match(await page.textContent('.pump .sname'), /Rue de Metz/);
     assert.strictEqual(await page.getAttribute('.pump .num', 'data-v'), '1.659');
