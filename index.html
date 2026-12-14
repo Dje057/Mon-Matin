@@ -564,8 +564,9 @@ function drawTempo(){
   const today=iso(d),dm=new Date(d);dm.setDate(d.getDate()+1);const tom=iso(dm);
   const td=tempo.today,tm=tempo.tomorrow;
   // si la donnée d'hier est en cache, "demain" d'hier devient "aujourd'hui"
-  const T=td&&td.dateJour===today?td:(tm&&tm.dateJour===today?tm:null);
-  const M=tm&&tm.dateJour===tom?tm:null;
+  const ok=(j,day)=>j&&j.dateJour===day&&TNOM[j.codeJour]?j:null;
+  const T=ok(td,today)||ok(tm,today);
+  const M=ok(tm,tom);
   let msg='';
   if(M&&M.codeJour==3)msg='<div class="tmsg red">⚠️ Demain jour ROUGE : électricité très chère de 6 h à 22 h. Lance machines et chauffe-eau cette nuit.</div>';
   else if(T&&T.codeJour==3)msg='<div class="tmsg red">⚠️ Aujourd\'hui jour ROUGE : évite les gros appareils jusqu\'à 22 h.</div>';
@@ -585,11 +586,11 @@ async function refresh(onlyFuel){
     if(!pos)return;
     const [a,b,c,d,e]=await Promise.allSettled([fetchStations(pos),fetchFavs(pos),onlyFuel&&meteo?Promise.resolve(meteo):fetchMeteo(pos),fetchRuptures(pos),fetchTempo()]);
     if(e.status==='fulfilled'){tempo=e.value;setJ('mm_tempo',tempo)}
-    if(d.status==='fulfilled'){ruptures=d.value;setJ('mm_rupt',ruptures)}else ruptures=[];
-    if(a.status==='fulfilled'){stations=a.value;setJ('mm_stations',stations)}else{stations=[];err=true}
+    if(d.status==='fulfilled'){ruptures=d.value;setJ('mm_rupt',ruptures)}
+    if(a.status==='fulfilled'){stations=a.value;setJ('mm_stations',stations)}else if(!stations.length)err=true
     if(b.status==='fulfilled'){favData=b.value;setJ('mm_favs',favData)}
     if(c.status==='fulfilled'&&c.value){meteo=c.value;setJ('mm_meteo',meteo)}
-    lastAt=Date.now();setJ('mm_last',lastAt);
+    if(a.status==='fulfilled'){lastAt=Date.now();setJ('mm_last',lastAt)}
   }finally{busy=false;document.body.classList.remove('busy');drawAll(err)}
 }
 
