@@ -156,6 +156,23 @@ h2 svg{width:22px;height:22px}
 .pump{position:relative;border-radius:22px;padding:18px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#5a1a52 0%,#230c2a 55%,#14071a 100%);overflow:hidden;box-shadow:0 14px 34px rgba(35,12,42,.4);margin:14px 0;animation:up .6s both;animation-delay:200ms}
 .pump::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.08) 45%,transparent 60%);animation:shine 5s ease-in-out infinite}
 @keyframes shine{from{transform:translateX(-100%)}60%,to{transform:translateX(100%)}}
+.pump.compact{padding:14px 16px}
+.compact .ptitle{font-size:16px}
+.compact .fbadge{height:24px;font-size:12px}
+.prow{display:flex;gap:10px;align-items:stretch;margin:10px 0 8px}
+.compact .screen{flex:1;margin:0;padding:8px 12px;display:flex;align-items:center}
+.compact .digits{font-size:38px}
+.compact .digits small{font-size:17px}
+.wz{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;background:var(--sun);color:#3a2700;text-decoration:none;font-weight:800;font-size:13px;transition:transform .15s;position:relative;z-index:1}
+.wz:active{transform:scale(.93)}
+.wz svg{width:22px;height:22px}
+.compact .sname{font-size:15px;margin-top:0}
+.compact .smeta{font-size:13px}
+.compact .saving{margin-top:8px;padding:6px 10px;gap:8px;font-size:14px;border-radius:12px}
+.compact .saving svg{width:24px;height:24px}
+.compact .saving b{font-size:15px}
+.compact .availnote{font-size:12.5px;margin:8px 0 0}
+.compact .availnote svg{width:15px;height:15px}
 .ptitle{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
 .fbadge{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 10px;border-radius:8px;background:var(--fc);color:#111;font-weight:800;font-size:13px;letter-spacing:.02em}
 .screen{margin:16px 0 12px;border-radius:16px;padding:14px 16px;background:#020a0f;border:1px solid rgba(120,255,170,.18);box-shadow:inset 0 0 30px rgba(60,255,140,.08)}
@@ -517,8 +534,8 @@ function drawFuel(err){
     list.innerHTML=FAIL+m+'</div>';others.hidden=true;$('#summary').innerHTML='';return}
   const prices=stations.map(s=>s.prix),min=Math.min(...prices),max=Math.max(...prices),avg=prices.reduce((a,b)=>a+b,0)/prices.length;
   const b=stations[0],L=links(b),gain=(avg-min)*S.tank;
-  pump.innerHTML=`<div class="pump"><div class="ptitle"><span class="fbadge">${esc(SHORT[S.fuel])}</span>Le moins cher autour de toi</div><div class="screen"><div class="digits"><span class="num" data-v="${b.prix}">${eur(b.prix)}</span><small>€/L</small></div></div><div class="sname">${esc(b.adr)}</div><div class="smeta">${esc(b.cp)} ${esc(b.ville)}${b.d!=null?' · '+km(b.d):''} · prix ${age(b.maj)}</div><div class="go"><a class="main" href="${L.waze}" target="_blank" rel="noopener">${PIN}Y aller avec Waze</a></div>${gain>=0.5?`<div class="saving"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffc53d" stroke="#e09b00" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#8a5a00" font-family="Outfit,sans-serif">€</text></svg><span>Sur un plein de ${S.tank} L, tu gagnes environ <b><span class="num" data-v="${gain}" data-f="2">${eur2(gain)}</span></b> par rapport au prix moyen du coin.</span></div>`:''}</div>`;
-  pump.querySelector('.pump').insertAdjacentHTML('beforeend',`<div class="availnote">${OKS}<span>${esc(name)} disponible ici (aucune rupture signalée)${recentR().length?` · ${recentR().length} station${recentR().length>1?'s':''} en rupture récente retirée${recentR().length>1?'s':''} de la liste`:''}${oldR().length?` · ${oldR().length} à vérifier (rupture ancienne, en bas de la liste Carburant)`:''}</span></div>`);
+  pump.innerHTML=`<div class="pump compact"><div class="ptitle"><span class="fbadge">${esc(SHORT[S.fuel])}</span>Le moins cher autour de toi</div><div class="prow"><div class="screen"><div class="digits"><span class="num" data-v="${b.prix}">${eur(b.prix)}</span><small>€/L</small></div></div><a class="wz" href="${L.waze}" target="_blank" rel="noopener" aria-label="Y aller avec Waze">${PIN}<span>Waze</span></a></div><div class="sname">${esc(b.adr)}</div><div class="smeta">${esc(b.cp)} ${esc(b.ville)}${b.d!=null?' · '+km(b.d):''} · prix ${age(b.maj)}</div>${gain>=0.5?`<div class="saving"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffc53d" stroke="#e09b00" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#8a5a00" font-family="Outfit,sans-serif">€</text></svg><span><b><span class="num" data-v="${gain}" data-f="2">${eur2(gain)}</span></b> d'économie sur un plein de ${S.tank} L</span></div>`:''}</div>`;
+  pump.querySelector('.pump').insertAdjacentHTML('beforeend',`<div class="availnote">${OKS}<span>${esc(name)} disponible ici${recentR().length?` · ${recentR().length} en rupture retirée${recentR().length>1?'s':''}`:''}${oldR().length?` · ${oldR().length} à vérifier`:''}</span></div>`);
   others.hidden=stations.length<2;
   $('#top2').innerHTML=stations.slice(1,3).map((s,i)=>stationHTML(s,i,min,max)).join('');
   const arr=[...stations].sort((a,c)=>S.sort==='dist'?(a.d??0)-(c.d??0):a.prix-c.prix);

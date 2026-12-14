@@ -111,6 +111,8 @@ const json = (route, corps, statut = 200) => route.fulfill({ status: statut, con
     assert.match(await page.textContent('.pump .sname'), /Rue de Metz/);
     assert.strictEqual(await page.getAttribute('.pump .num', 'data-v'), '1.659');
     assert.ok(!/Rue du Pont/.test(await page.textContent('.pump')));
+    assert.match(await page.getAttribute('.pump .wz', 'href'), /waze\.com/);
+    if (CAPTURES) { await page.waitForTimeout(1500); await page.addStyleTag({ content: 'nav{visibility:hidden}' }); await page.locator('#pump').screenshot({ path: path.join(CAPTURES, 'encart-carburant.png') }); await page.addStyleTag({ content: 'nav{visibility:visible}' }); }
   });
 
   await etape('onglet Carburant : liste triée, rupture signalée à part, lien Waze', async () => {
