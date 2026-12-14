@@ -78,6 +78,7 @@ const json = (route, corps, statut = 200) => route.fulfill({ status: statut, con
 
   await etape('accueil : aucune erreur, météo du haut affichée, cartes heures / 4 jours masquées', async () => {
     assert.match(await page.textContent('#tnum'), /8°/);
+    assert.ok(!/Pas de piège météo/.test(await page.textContent('#alerts')), 'le bandeau vert « Pas de piège météo » est enlevé');
     assert.ok(!(await page.isVisible('#hours')), 'la carte « Les prochaines heures » doit rester masquée');
     assert.ok(!(await page.isVisible('#days')), 'la carte « Les 4 prochains jours » doit rester masquée');
     await capture(page, '1-accueil');

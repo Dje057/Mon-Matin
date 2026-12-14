@@ -475,7 +475,7 @@ function drawMeteo(){
   if((dd.wind_gusts_10m_max[0]||0)>=70)A.push("Rafales jusqu'à "+Math.round(dd.wind_gusts_10m_max[0])+" km/h aujourd'hui.");
   if(codes.slice(0,4).some(x=>x==45||x==48))A.push('Brouillard : allume tes feux de croisement.');
   if(codes.some(x=>x>=95))A.push('Orages possibles.');
-  $('#alerts').innerHTML=(A.length?A.map((a,i)=>`<div class="alert" style="--d:${i*90}ms">${WARN}<span>${esc(a)}</span></div>`).join(''):`<div class="alert ok" style="--d:0ms">${OK}<span>Pas de piège météo sur la route d'ici demain.</span></div>`)+'<a class="vig" href="https://vigilance.meteofrance.fr/fr" target="_blank" rel="noopener">Vigilance officielle Météo-France ›</a>';
+  $('#alerts').innerHTML=A.map((a,i)=>`<div class="alert" style="--d:${i*90}ms">${WARN}<span>${esc(a)}</span></div>`).join('')+'<a class="vig" href="https://vigilance.meteofrance.fr/fr" target="_blank" rel="noopener">Vigilance officielle Météo-France ›</a>';
 }
 const isFav=id=>S.favs.some(f=>String(f.id)===String(id));
 const STAR=on=>`<svg viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>`;
