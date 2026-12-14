@@ -99,6 +99,22 @@ h2 svg{width:22px;height:22px}
 </header>
 
 <style>
+.tempo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tday{border-radius:18px;padding:14px 12px;text-align:center;color:#fff;position:relative;overflow:hidden;animation:up .6s both;animation-delay:var(--d)}
+.tday small{display:block;font-size:14px;font-weight:600;opacity:.92}
+.tday b{display:block;font-size:26px;font-weight:800;letter-spacing:.02em;margin-top:2px}
+.tday.c1{background:linear-gradient(140deg,#2d6cdf,#1846b0)}
+.tday.c2{background:linear-gradient(140deg,#ffffff,#e6ebf0);color:#1c2b38;box-shadow:inset 0 0 0 1px #d5dde4}
+.tday.c3{background:linear-gradient(140deg,#ef4a4a,#b31d2a)}
+.tday.c3::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.18) 45%,transparent 60%);animation:shine 3s ease-in-out infinite}
+.tday.c0{background:var(--soft);color:var(--mute)}
+.tday.c0 b{font-size:18px;margin-top:8px}
+.tmsg{margin-top:12px;font-size:15px;font-weight:600}
+.tmsg.red{color:var(--bad)}
+.tleft{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mute)}
+.tleft i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+</style>
+<style>
 .alerts{margin-top:-22px;position:relative;z-index:2}
 .alert{display:flex;gap:12px;align-items:center;border-radius:18px;padding:13px 15px;margin:0 0 10px;font-weight:600;font-size:15px;color:#4a2c00;background:linear-gradient(120deg,#ffe08a,#ffc24b);box-shadow:0 8px 20px rgba(255,170,0,.25);animation:up .6s both;animation-delay:var(--d)}
 .alert svg{flex:none;width:26px;height:26px;animation:pulse 2s ease-in-out infinite}
@@ -126,6 +142,7 @@ h2 svg{width:22px;height:22px}
   <div class="alerts" id="alerts"></div>
   <div class="card" style="--d:80ms"><h2><svg viewBox="0 0 24 24" fill="none" stroke="#e8553a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Les prochaines heures</h2><div class="hours" id="hours"><div class="mute">Chargement…</div></div></div>
   <div class="card" style="--d:140ms"><h2><svg viewBox="0 0 24 24" fill="none" stroke="#f39c12" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Les 4 prochains jours</h2><div id="days"><div class="mute">Chargement…</div></div></div>
+  <div class="card" style="--d:200ms"><h2><svg viewBox="0 0 24 24" fill="#e5484d"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Couleur Tempo EDF</h2><div id="tempo"><div class="mute">Chargement…</div></div></div>
 
 <style>
 .pump{position:relative;border-radius:22px;padding:18px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#5a1a52 0%,#230c2a 55%,#14071a 100%);overflow:hidden;box-shadow:0 14px 34px rgba(35,12,42,.4);margin:14px 0;animation:up .6s both;animation-delay:200ms}
@@ -282,7 +299,7 @@ h2 svg{width:22px;height:22px}
     <div class="res" id="cityRes"></div>
   </div>
   <div class="card" style="--d:140ms"><h2>Stations favorites</h2><div id="favEdit"></div></div>
-  <div class="card mute" style="--d:190ms">Prix : données officielles de l'État (prix-carburants.gouv.fr), mises à jour toutes les 10 minutes environ. Météo : Open-Meteo. Gratuit, sans compte, sans publicité.</div>
+  <div class="card mute" style="--d:190ms">Prix : données officielles de l'État (prix-carburants.gouv.fr), mises à jour toutes les 10 minutes environ. Météo : Open-Meteo. Couleur Tempo : api-couleur-tempo.fr (données RTE). Gratuit, sans compte, sans publicité.</div>
 </main>
 </section>
 
@@ -521,7 +538,44 @@ function animate(){
     requestAnimationFrame(step);
   }
 }
-function drawAll(err){head();drawMeteo();drawFuel(err);drawFavs();drawSettings();animate();popId=null}
+
+/* ---------- couleur Tempo EDF (api-couleur-tempo.fr, gratuit) ---------- */
+let tempo=getJ('mm_tempo');
+const TAPI='https://www.api-couleur-tempo.fr/api/';
+const TNOM={1:'BLEU',2:'BLANC',3:'ROUGE'};
+async function tj(u){const r=await fetch(TAPI+u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function fetchTempo(){
+  const [a,b,c]=await Promise.allSettled([tj('jourTempo/today'),tj('jourTempo/tomorrow'),tj('stats')]);
+  const t={at:Date.now()};
+  if(a.status==='fulfilled')t.today=a.value;
+  if(b.status==='fulfilled')t.tomorrow=b.value;
+  if(c.status==='fulfilled')t.stats=c.value;
+  if(!t.today&&!t.tomorrow)throw new Error('tempo');
+  return t;
+}
+function tBox(j,lab,i,day){
+  const ok=j&&j.dateJour===day&&TNOM[j.codeJour];
+  return`<div class="tday c${ok?j.codeJour:0}" style="--d:${i*90}ms"><small>${lab}</small><b>${ok?TNOM[j.codeJour]:'Pas encore connue'}</b></div>`;
+}
+function drawTempo(){
+  const el=$('#tempo');if(!el)return;
+  if(!tempo){el.innerHTML='<div class="mute">Couleur indisponible pour le moment.</div>';return}
+  const d=new Date(),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  const today=iso(d),dm=new Date(d);dm.setDate(d.getDate()+1);const tom=iso(dm);
+  const td=tempo.today,tm=tempo.tomorrow;
+  // si la donnée d'hier est en cache, "demain" d'hier devient "aujourd'hui"
+  const T=td&&td.dateJour===today?td:(tm&&tm.dateJour===today?tm:null);
+  const M=tm&&tm.dateJour===tom?tm:null;
+  let msg='';
+  if(M&&M.codeJour==3)msg='<div class="tmsg red">⚠️ Demain jour ROUGE : électricité très chère de 6 h à 22 h. Lance machines et chauffe-eau cette nuit.</div>';
+  else if(T&&T.codeJour==3)msg='<div class="tmsg red">⚠️ Aujourd\'hui jour ROUGE : évite les gros appareils jusqu\'à 22 h.</div>';
+  else if(!M)msg='<div class="mute" style="margin-top:10px">La couleur de demain est annoncée par EDF vers 11 h.</div>';
+  const st=tempo.stats||{};const n=k=>st[k]??null;
+  const rb=n('joursBleusRestants'),rw=n('joursBlancsRestants'),rr=n('joursRougesRestants');
+  const left=rr!=null?`<div class="mute" style="margin-top:12px">Jours restants cette saison</div><div class="tleft" style="margin-top:4px"><span><i style="background:#1846b0"></i>${rb} bleus</span><span><i style="background:#fff"></i>${rw} blancs</span><span><i style="background:#e5484d"></i>${rr} rouges</span></div>`:'';
+  el.innerHTML=`<div class="tempo">${tBox(T,"Aujourd'hui",0,today)}${tBox(M,'Demain',1,tom)}</div>`+msg+left;
+}
+function drawAll(err){head();drawMeteo();drawTempo();drawFuel(err);drawFavs();drawSettings();animate();popId=null}
 
 /* ---------- actualisation ---------- */
 async function refresh(onlyFuel){
@@ -529,7 +583,8 @@ async function refresh(onlyFuel){
   try{
     pos=await getPos();head();
     if(!pos)return;
-    const [a,b,c,d]=await Promise.allSettled([fetchStations(pos),fetchFavs(pos),onlyFuel&&meteo?Promise.resolve(meteo):fetchMeteo(pos),fetchRuptures(pos)]);
+    const [a,b,c,d,e]=await Promise.allSettled([fetchStations(pos),fetchFavs(pos),onlyFuel&&meteo?Promise.resolve(meteo):fetchMeteo(pos),fetchRuptures(pos),fetchTempo()]);
+    if(e.status==='fulfilled'){tempo=e.value;setJ('mm_tempo',tempo)}
     if(d.status==='fulfilled'){ruptures=d.value;setJ('mm_rupt',ruptures)}else ruptures=[];
     if(a.status==='fulfilled'){stations=a.value;setJ('mm_stations',stations)}else{stations=[];err=true}
     if(b.status==='fulfilled'){favData=b.value;setJ('mm_favs',favData)}
