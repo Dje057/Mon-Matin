@@ -39,7 +39,7 @@ const serveur = http.createServer((req, res) => {
 
 let n = 0;
 async function etape(nom, fn) { await fn(); n++; console.log('✓ ' + nom); }
-async function capture(page, nom) { if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, nom + '.png'), fullPage: true }); }
+async function capture(page, nom) { if (CAPTURES) await page.waitForTimeout(1500); if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, nom + '.png'), fullPage: true }); }
 const json = (route, corps, statut = 200) => route.fulfill({ status: statut, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(corps) });
 
 (async () => {

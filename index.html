@@ -149,8 +149,8 @@ h2 svg{width:22px;height:22px}
   <div class="alerts" id="alerts"></div>
   <div class="card" hidden style="--d:80ms"><h2><svg viewBox="0 0 24 24" fill="none" stroke="#e8553a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Les prochaines heures</h2><div class="hours" id="hours"><div class="mute">Chargement…</div></div></div>
   <div class="card" hidden style="--d:140ms"><h2><svg viewBox="0 0 24 24" fill="none" stroke="#f39c12" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Les 4 prochains jours</h2><div id="days"><div class="mute">Chargement…</div></div></div>
-  <div class="card" style="--d:170ms"><h2><svg viewBox="0 0 24 24" fill="none" stroke="#8e1f5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg>Mes raccourcis</h2><div class="raccs" id="raccs"></div></div>
-  <div class="card" style="--d:200ms"><h2><svg viewBox="0 0 24 24" fill="#e5484d"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Couleur Tempo EDF</h2><div id="tempo"><div class="mute">Chargement…</div></div></div>
+  <div class="card" style="--ac:#9b3fd1;--d:170ms"><h2><svg viewBox="0 0 24 24" fill="none" stroke="#8e1f5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg>Mes raccourcis</h2><div class="raccs" id="raccs"></div></div>
+  <div class="card" style="--ac:#ff7a3d;--d:200ms"><h2><svg viewBox="0 0 24 24" fill="#e5484d"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Couleur Tempo EDF</h2><div id="tempo"><div class="mute">Chargement…</div></div></div>
 
 <style>
 .pump{position:relative;border-radius:22px;padding:18px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#5a1a52 0%,#230c2a 55%,#14071a 100%);overflow:hidden;box-shadow:0 14px 34px rgba(35,12,42,.4);margin:14px 0;animation:up .6s both;animation-delay:200ms}
@@ -202,9 +202,9 @@ h2 svg{width:22px;height:22px}
 .empty svg{width:56px;height:56px;display:block;margin:0 auto 6px;opacity:.7}
 </style>
   <div id="pump"></div>
-  <div class="card" id="others" style="--d:260ms" hidden><h2>Juste derrière</h2><div id="top2"></div><button class="more" data-go="carburant">Toutes les stations <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
-  <div class="card" id="favCard" style="--d:300ms" hidden><h2><svg viewBox="0 0 24 24" fill="#ffb703"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>Mes stations favorites</h2><div id="favs"></div></div>
-  <div class="card" style="--d:340ms"><div class="refresh"><div style="flex:1" class="mute" id="maj">—</div><button class="btn" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Actualiser</button></div></div>
+  <div class="card" id="others" style="--ac:#e8478b;--d:260ms" hidden><h2>Juste derrière</h2><div id="top2"></div><button class="more" data-go="carburant">Toutes les stations <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  <div class="card" id="favCard" style="--ac:#f2a900;--d:300ms" hidden><h2><svg viewBox="0 0 24 24" fill="#ffb703"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>Mes stations favorites</h2><div id="favs"></div></div>
+  <div class="card" style="--ac:#16b36e;--d:340ms"><div class="refresh"><div style="flex:1" class="mute" id="maj">—</div><button class="btn" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Actualiser</button></div></div>
 </main>
 </section>
 
@@ -271,7 +271,7 @@ h2 svg{width:22px;height:22px}
   <div class="summary" id="summary"></div>
   <div class="road"></div>
 </header>
-<main><div class="card" style="--d:60ms"><div id="list"><div class="mute">Recherche des stations…</div></div></div></main>
+<main><div class="card" style="--ac:#ff7a3d;--d:60ms"><div id="list"><div class="mute">Recherche des stations…</div></div></div></main>
 </section>
 
 <style>
@@ -293,22 +293,22 @@ h2 svg{width:22px;height:22px}
 <section id="v-reglages" hidden>
 <header class="band"><h1>Réglages</h1><div class="sub">Tout reste sur ton iPhone</div><div class="road"></div></header>
 <main>
-  <div class="card" style="--d:40ms">
+  <div class="card" style="--ac:#e8478b;--d:40ms">
     <h2>Mon véhicule</h2>
     <label class="field"><span>Mon carburant</span><select id="sFuel"></select></label>
     <label class="field"><span>Rayon de recherche</span><select id="sRad"></select></label>
     <label class="field"><span>Taille du réservoir (litres), pour calculer l'économie sur un plein</span><input id="sTank" type="number" inputmode="numeric" min="10" max="200"></label>
   </div>
-  <div class="card" style="--d:90ms">
+  <div class="card" style="--ac:#16b36e;--d:90ms">
     <h2>Ma position</h2>
     <label class="sw"><input type="checkbox" class="tog" id="sGps"><span>Utiliser la position GPS de l'iPhone</span></label>
     <label class="field"><span>Ville de secours (si le GPS est coupé)</span><input id="sCity" type="search" placeholder="Ex. : Metz" autocomplete="off"></label>
     <div id="homeNow"></div>
     <div class="res" id="cityRes"></div>
   </div>
-  <div class="card" style="--d:140ms"><h2>Stations favorites</h2><div id="favEdit"></div></div>
-  <div class="card" style="--d:165ms"><h2>Mes raccourcis</h2><div class="mute">Écris le nom exact du raccourci, comme dans l'appli Raccourcis (majuscules et accents compris).</div><label class="field"><span>Bouton vert</span><input id="r0" autocomplete="off"></label><label class="field"><span>Bouton bleu</span><input id="r1" autocomplete="off"></label><label class="field"><span>Bouton rouge</span><input id="r2" autocomplete="off"></label></div>
-  <div class="card mute" style="--d:190ms">Prix : données officielles de l'État (prix-carburants.gouv.fr), mises à jour toutes les 10 minutes environ. Météo : Open-Meteo. Couleur Tempo : api-couleur-tempo.fr (données RTE). Gratuit, sans compte, sans publicité.</div>
+  <div class="card" style="--ac:#f2a900;--d:140ms"><h2>Stations favorites</h2><div id="favEdit"></div></div>
+  <div class="card" style="--ac:#9b3fd1;--d:165ms"><h2>Mes raccourcis</h2><div class="mute">Écris le nom exact du raccourci, comme dans l'appli Raccourcis (majuscules et accents compris).</div><label class="field"><span>Bouton vert</span><input id="r0" autocomplete="off"></label><label class="field"><span>Bouton bleu</span><input id="r1" autocomplete="off"></label><label class="field"><span>Bouton rouge</span><input id="r2" autocomplete="off"></label></div>
+  <div class="card mute" style="--ac:#ff7a3d;--d:190ms">Prix : données officielles de l'État (prix-carburants.gouv.fr), mises à jour toutes les 10 minutes environ. Météo : Open-Meteo. Couleur Tempo : api-couleur-tempo.fr (données RTE). Gratuit, sans compte, sans publicité.</div>
 </main>
 </section>
 
@@ -320,6 +320,28 @@ nav button{position:relative;flex:1;border:0;background:none;min-height:56px;col
 nav svg{display:block;margin:0 auto 2px;width:25px;height:25px;transition:transform .3s}
 nav button.on{color:#fff}
 nav button.on svg{transform:translateY(-1px) scale(1.08)}
+</style>
+<style>
+/* ---- couleurs vives (déc. 2026) ---- */
+html,body{background:var(--bg)}
+body{background:linear-gradient(165deg,#ffd9e6 0%,#ffe9d6 35%,#fff3c9 60%,#e5d8ff 100%) fixed}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(165deg,#2a0f2e 0%,#241033 45%,#2d1420 100%) fixed}}
+.card{--ac:#e8478b;position:relative;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 14%,var(--card)) 0,var(--card) 90px);box-shadow:0 10px 26px color-mix(in srgb,var(--ac) 22%,transparent),0 1px 2px rgba(0,0,0,.05)}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 45%,#ffd23f))}
+.card h2{color:color-mix(in srgb,var(--ac) 70%,var(--ink))}
+.card h2 svg{box-sizing:content-box;padding:7px;border-radius:12px;background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.card.mute{color:color-mix(in srgb,var(--ac) 45%,var(--mute))}
+.sky.w-cloud,.sky.w-fog{background:linear-gradient(180deg,#5b3f8c,#a066b8 55%,#f29ab0)}
+.sky.w-rain{background:linear-gradient(180deg,#3b2d6e,#6c4fa3 60%,#b07cc6)}
+.sky.w-storm{background:linear-gradient(180deg,#1d1236,#45306e 65%,#7a4f9c)}
+.sky.w-snow{background:linear-gradient(180deg,#7a6bb0,#b9a6e0 60%,#f2dcf0)}
+.sky.night{background:linear-gradient(180deg,#120a2e,#3a1f63 60%,#7b3a7e)}
+.sky.night.w-cloud,.sky.night.w-fog,.sky.night.w-rain,.sky.night.w-snow{filter:brightness(.75) saturate(1.1)}
+.h{background:linear-gradient(180deg,#ffe0ec,#ffeedd)}
+.st{border-top-color:color-mix(in srgb,var(--ac,#e8478b) 20%,var(--line))}
+.tday.c0{background:linear-gradient(140deg,#ffe0ec,#efe0ff)}
+nav{background:rgba(255,240,246,.82)}
+@media (prefers-color-scheme:dark){.h{background:linear-gradient(180deg,#3a1630,#3a2016)}.tday.c0{background:linear-gradient(140deg,#3a1630,#2a1a40)}nav{background:rgba(40,16,44,.82)}}
 </style>
 <nav>
   <span class="pill" id="pill"></span>
