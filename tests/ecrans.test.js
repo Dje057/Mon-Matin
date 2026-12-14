@@ -90,6 +90,7 @@ const json = (route, corps, statut = 200) => route.fulfill({ status: statut, con
     assert.match(t, /Demain\s*BLANC/);
     assert.match(t, /214 bleus.*28 blancs.*18 rouges/s);
     assert.ok(!/ROUGE :/.test(t), 'pas d\'alerte rouge un jour blanc');
+    if (CAPTURES) { await page.waitForTimeout(1500); await page.addStyleTag({ content: 'nav{visibility:hidden}' }); await page.locator('#tempo').locator('xpath=..').screenshot({ path: path.join(CAPTURES, 'encart-tempo.png') }); await page.addStyleTag({ content: 'nav{visibility:visible}' }); }
   });
 
   await etape('mes raccourcis : 3 boutons qui lancent l\'appli Raccourcis, noms modifiables', async () => {
