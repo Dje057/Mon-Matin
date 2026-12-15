@@ -147,7 +147,7 @@ const json = (route, corps, statut = 200) => route.fulfill({ status: statut, con
     tempo = { today: 2, tomorrow: 0, panne: false };
     await page.click('#refresh');
     await page.waitForFunction(() => /Pas encore connue/.test(document.querySelector('#tempo').textContent));
-    assert.match(await page.textContent('#tempo'), /annoncée par EDF vers 11 h/);
+    assert.match(await page.textContent('#tempo'), /pas encore publiée/);
   });
 
   await etape('Tempo en panne : la dernière couleur connue reste affichée, sans plantage', async () => {

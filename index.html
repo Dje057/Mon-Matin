@@ -621,7 +621,7 @@ function drawTempo(){
   let msg='';
   if(M&&M.codeJour==3)msg='<div class="tmsg red">⚠️ Demain jour ROUGE : électricité très chère de 6 h à 22 h. Lance machines et chauffe-eau cette nuit.</div>';
   else if(T&&T.codeJour==3)msg='<div class="tmsg red">⚠️ Aujourd\'hui jour ROUGE : évite les gros appareils jusqu\'à 22 h.</div>';
-  else if(!M)msg='<div class="mute" style="margin-top:10px">La couleur de demain est annoncée par EDF vers 11 h.</div>';
+  else if(!M)msg='<div class="mute" style="margin-top:10px">La couleur de demain n\'est pas encore publiée. L\'appli revérifie toute seule à chaque ouverture.</div>';
   const st=tempo.stats||{};const n=k=>st[k]??null;
   const rb=n('joursBleusRestants'),rw=n('joursBlancsRestants'),rr=n('joursRougesRestants');
   const left=rr!=null?`<div class="mute" style="margin-top:12px">Jours restants cette saison</div><div class="tleft" style="margin-top:4px"><span><i style="background:#1846b0"></i>${rb} bleus</span><span><i style="background:#fff"></i>${rw} blancs</span><span><i style="background:#e5484d"></i>${rr} rouges</span></div>`:'';
@@ -639,6 +639,12 @@ function drawRaccs(){
   const el=$('#raccs');if(!el)return;
   el.innerHTML=raccNoms().map((n,i)=>`<a class="racc" href="shortcuts://run-shortcut?name=${encodeURIComponent(n)}" style="--a:${RACC_COL[i][0]};--b:${RACC_COL[i][1]};--d:${i*70}ms"><i>${RACC_ICO[i]}</i><span>${esc(n)}</span></a>`).join('');
   raccNoms().forEach((n,i)=>{const f=$('#r'+i);if(f&&document.activeElement!==f)f.value=n});
+}
+let tempoBusy=false,tempoAt=0;
+async function majTempo(){
+  if(tempoBusy)return;tempoBusy=true;
+  try{tempo=await fetchTempo();tempoAt=Date.now();setJ('mm_tempo',tempo)}catch(e){}
+  tempoBusy=false;drawTempo();
 }
 function drawAll(err){head();drawMeteo();drawTempo();drawRaccs();drawFuel(err);drawFavs();drawSettings();animate();popId=null}
 
@@ -700,11 +706,11 @@ $('#sCity').addEventListener('input',e=>{
 [0,1,2].forEach(i=>$('#r'+i).addEventListener('change',e=>{S.raccs=raccNoms();S.raccs[i]=e.target.value.trim()||RACC_DEF[i];saveS();drawRaccs()}));
 $('#hideOut').addEventListener('change',e=>{S.hideOut=e.target.checked;saveS();drawAll()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!busy)refresh()},10*60000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){head();setScene();if(Date.now()-lastAt>10*60000)refresh()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){head();setScene();if(Date.now()-tempoAt>60000)majTempo();if(Date.now()-lastAt>10*60000)refresh()}});
 
 buildSky();
 drawAll();
-refresh();
+majTempo();refresh();
 if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 }
 </script>
